@@ -43,7 +43,7 @@ sets, under the bottom of the range → one step down; only the last set under �
 normal fatigue, stay; three sessions at the same weight without more reps
 (counting the same exercise on other days) → one step down and work back up to
 the top of the range; sets at mixed weights → do them all at the heaviest; a
-break of 3+ weeks → ease back in one step lower; otherwise stay and beat last
+break of 3+ weeks → ease back in (see v56); otherwise stay and beat last
 time by a rep per set. The suggested weight and rep targets are pre-filled in
 the set table (the Previous column keeps last time's numbers), a line above
 the table says why, and Today shows each target with ↑ / ↓.
@@ -232,6 +232,18 @@ in reserve, deload week left out) no higher over the last four sessions across 2
 the weight was already lowered. Breaks are measured from the last time the movement was done
 anywhere. Under each tip a small line says which session it's based on (date · day).
 
+v53–v55: no source line under the tips; warm-up sets start a rest timer (1 min, 2 min after the
+last); a setup line (grip, position) under each exercise name; barbell lifts are logged as plates
+only — the app adds the bar (20 kg, 10 kg EZ) for the coach, 1RM, PRs and volume.
+
+v56: the Aesthetic plan is 4 days — Upper A, Lower, Upper B, Delts & Arms, resting Tuesday and the
+weekend. Lower B is gone and the one leg day is complete: squat, Romanian deadlift (dumbbell RDL as
+its alternative), leg curl, leg extension, calf raise, abs. Coach: a 3–5 week break keeps the weight
+and stops 2 reps short of last time; 6+ weeks takes ~10% off (no more), instead of one step down;
+sessions logged without reps are ignored; goblet squat, Bulgarian split squat and lunges move in
+2 kg dumbbell steps. Assisted pull-ups are logged as kilos of assistance: less is progress, and the
+coach and PRs read it that way (load = bodyweight from Body, or 75 kg, minus the assistance).
+
 The details below describe the features, which are unchanged.
 
 ## What it does
@@ -239,8 +251,8 @@ The details below describe the features, which are unchanged.
 - **Multi-day routine** — editable from inside the app: add, rename, reorder or
   delete exercises and days without touching the code.
 - **Several saved routines** — e.g. a specialisation block and the plan that
-  follows it. Start one from a template (Aesthetic: upper/lower twice a week
-  plus a delts & arms day; Shoulder specialization; Standard, the same plan
+  follows it. Start one from a template (Aesthetic: two upper days, one leg day
+  and a delts & arms day; Shoulder specialization; Standard, the same plan
   without the extra shoulder work; or Lunch, built to fit a 1-hour break) or
   duplicate an existing one; exercises you keep share their history with the
   original. Reset brings a routine back to the template it started from. Each

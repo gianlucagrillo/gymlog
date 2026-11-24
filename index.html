@@ -1241,9 +1241,9 @@
     });
   }
 
-  // Aesthetic plan: upper/lower twice a week plus a delts & arms day. Every muscle is trained twice
-  // a week, with extra work where it shows most (upper chest, side delts, lats, arms) and exercises
-  // that load the muscle in the stretched position. Lower B is the one to skip in a 4-day week.
+  // Aesthetic plan, 4 days (Gianluca, 24 Nov 2026: legs once a week): two upper days, one complete
+  // leg day and a delts & arms day. Extra work where it shows most (upper chest, side delts, lats,
+  // arms) and exercises that load the muscle in the stretched position.
   // Ids point at the exercises' existing history wherever there is one.
   // Free weights and cables first; each exercise lists equivalent alternatives (machines included) to pick
   // from when the station is taken. Ids are pinned so existing history stays where it belongs.
@@ -1280,13 +1280,14 @@
           A('day1_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75),
           A('day1_triceps_pushdown', 'Cable pushdown', 3, 10, 15, 75))
       ]},
-      { id: 'la', label: 'Lower A', exercises: [
+      { id: 'la', label: 'Lower', exercises: [
         X('day3_squat_hack_squat', 'Barbell squat', 'Quads', 3, 6, 10, 180, null,
           A('la_hack_squat', 'Hack squat', 3, 8, 12, 150),
           A('la_leg_press', 'Leg press', 3, 10, 15, 120)),
+        X('day3_romanian_deadlift', 'Romanian deadlift', 'Hamstrings', 3, 8, 10, 150, null,
+          A('la_dumbbell_rdl', 'Dumbbell Romanian deadlift', 3, 10, 12, 120)),
         X('day3_leg_curl', 'Leg curl', 'Hamstrings', 3, 10, 15, 90, null,
-          A('la_lying_leg_curl', 'Lying leg curl', 3, 10, 15, 90),
-          A('la_dumbbell_rdl', 'Dumbbell Romanian deadlift', 3, 10, 12, 90)),
+          A('la_lying_leg_curl', 'Lying leg curl', 3, 10, 15, 90)),
         X('day3_leg_extension', 'Leg extension', 'Quads', 3, 10, 15, 90, null,
           A('la_goblet_squat', 'Goblet squat', 3, 10, 15, 90)),
         X('day3_standing_calf_raise', 'Standing calf raise', 'Calves', 4, 8, 12, 75, null,
@@ -1315,21 +1316,6 @@
           A('day2_cable_curl', 'Cable curl', 3, 10, 15, 75),
           A('ub_ez_bar_curl', 'EZ-bar curl', 3, 8, 12, 75))
       ]},
-      { id: 'lb', label: 'Lower B', exercises: [
-        X('day3_romanian_deadlift', 'Romanian deadlift', 'Hamstrings', 3, 8, 10, 180, null,
-          A('lb_dumbbell_rdl', 'Dumbbell Romanian deadlift', 3, 8, 12, 150)),
-        X('day3_leg_press', 'Leg press', 'Quads', 3, 10, 15, 120, null,
-          A('lb_hack_squat', 'Hack squat', 3, 10, 15, 120),
-          A('lb_goblet_squat', 'Goblet squat', 3, 10, 15, 90)),
-        X('lb_leg_curl', 'Leg curl', 'Hamstrings', 3, 10, 15, 90, null,
-          A('lb_lying_leg_curl', 'Lying leg curl', 3, 10, 15, 90)),
-        X('lb_bulgarian_split_squat', 'Bulgarian split squat', 'Quads', 2, 8, 12, 90, null,
-          A('lb_walking_lunge', 'Dumbbell walking lunge', 2, 10, 12, 90)),
-        X('day3_seated_calf_raise', 'Seated calf raise', 'Calves', 3, 12, 20, 60, null,
-          A('lb_leg_press_calf_raise', 'Leg press calf raise', 3, 12, 20, 60)),
-        X('day3_weighted_decline_crunch', 'Weighted decline crunch', 'Abs', 3, 10, 15, 60, null,
-          A('lb_cable_crunch', 'Cable crunch', 3, 10, 15, 60))
-      ]},
       { id: 'da', label: 'Delts & Arms', exercises: [
         X('day5_dumbbell_lateral_raise', 'Dumbbell lateral raise', 'Side delts', 4, 12, 20, 75, null,
           A('da_cable_lateral_raise', 'Cable lateral raise', 4, 12, 20, 75),
@@ -1352,7 +1338,7 @@
 
   var TEMPLATES = [
     { id: 'aesthetic', name: 'Aesthetic', build: aestheticRoutine,
-      desc: 'Upper/lower twice a week plus a delts & arms day: every muscle twice a week, extra work for upper chest, side delts, lats and arms. Free weights and cables first, each exercise with an alternative for busy stations. In a 4-day week, skip Lower B.' },
+      desc: '4 days: two upper days, one complete leg day and a delts & arms day. Upper body twice a week with extra work for upper chest, side delts, lats and arms; legs once. Free weights and cables first, each exercise with an alternative for busy stations.' },
     { id: 'spec', name: 'Shoulder specialization', build: defaultRoutine,
       desc: 'Shoulders first every day, 6 exercises per session. Side delts 21 sets/week.' },
     { id: 'standard', name: 'Standard', build: standardRoutine,
@@ -1571,9 +1557,9 @@
     return !day.exercises.slice(0, idx).some(function(e) { return e.muscle === ex.muscle; });
   }
   // Dumbbells go up in 2 kg steps, bars and machines in 2.5.
-  function weightStep(ex) { return /dumbbell/i.test(ex.name) ? 2 : 2.5; }
+  function weightStep(ex) { return eqOf(ex.name) === 'db' ? 2 : 2.5; }
   function warmupSets(day, ex, work) {
-    if (!(work >= 0) || !warmupEligible(day, ex)) return null;
+    if (!(work >= 0) || !warmupEligible(day, ex) || isAssisted(ex.name)) return null;
     var step = weightStep(ex), bar = barOf(ex.name);
     if (!bar && !(work > 0)) return null;
     // percentages of the real load; barbell lifts are shown as plates (0 = the empty bar)
@@ -1996,13 +1982,15 @@
   // which are logged as plates only.
   function e1rm(set, bar) {
     if (!set.reps || set.reps < 1) return null;
-    return ((set.weight || 0) + (bar || 0)) * (1 + set.reps / 30);
+    return realW(set.weight, bar) * (1 + set.reps / 30);
   }
+  // weight: the heaviest logged weight (the least assistance for assisted lifts); load: what it moved
   function bestOf(hist, bar) {
-    var best = { weight: 0, e1rm: 0, e1rmDate: null, weightDate: null };
+    var best = { weight: 0, load: 0, e1rm: 0, e1rmDate: null, weightDate: null };
     hist.forEach(function(s) {
       s.sets.forEach(function(set) {
-        if (set.weight > best.weight) { best.weight = set.weight; best.weightDate = s.date; }
+        var ld = realW(set.weight, bar);
+        if (ld > best.load && (set.weight > 0 || (bar && bar.inv))) { best.load = ld; best.weight = set.weight || 0; best.weightDate = s.date; }
         var e = e1rm(set, bar);
         if (e && e > best.e1rm) { best.e1rm = e; best.e1rmDate = s.date; }
       });
@@ -2012,7 +2000,7 @@
   function volumeOf(session, bar) {
     var v = 0, any = false;
     session.sets.forEach(function(s) {
-      if (s.reps && s.reps > 0) { v += ((s.weight || 0) + (bar || 0)) * s.reps; any = true; }
+      if (s.reps && s.reps > 0) { v += (bar && bar.inv ? 0 : realW(s.weight, bar)) * s.reps; any = true; }
     });
     return any ? v : null;
   }
@@ -2128,8 +2116,8 @@
     var f = findEx(key);
     var ts = todaySession(key);
     return {
-      prevBest: bestOf(sortedHist(key).filter(function(s) { return s.date < t; }), f ? barOf(f.ex.name) : 0),
-      todayBest: bestOf(ts ? [ts] : [], f ? barOf(f.ex.name) : 0),
+      prevBest: bestOf(sortedHist(key).filter(function(s) { return s.date < t; }), f ? loadAdj(f.ex.name) : 0),
+      todayBest: bestOf(ts ? [ts] : [], f ? loadAdj(f.ex.name) : 0),
       exDone: f ? exDone(f.ex) : false,
       dayDone: f ? dayProgress(f.day).done === f.day.exercises.length : false
     };
@@ -2244,15 +2232,15 @@
     var ts = todaySession(key);
     if (!ts) return;
     var prev = snap.prevBest;
-    if (!prev.weight && !prev.e1rm) return; // first time ever: nothing to beat
-    var now = bestOf([ts], barOf(name));
+    if (!prev.load && !prev.e1rm) return; // first time ever: nothing to beat
+    var now = bestOf([ts], loadAdj(name));
     var was = snap.todayBest;
     var lines = [];
     if (prev.e1rm && now.e1rm > Math.max(prev.e1rm, was.e1rm) + 0.05) {
       lines.push('Est. 1RM ' + round1(now.e1rm) + ' kg (+' + round1(now.e1rm - prev.e1rm) + ')');
     }
-    if (prev.weight > 0 && now.weight > Math.max(prev.weight, was.weight)) {
-      lines.push('Best weight ' + now.weight + ' kg');
+    if (prev.load > 0 && now.load > Math.max(prev.load, was.load)) {
+      lines.push(isAssisted(name) ? 'Least assistance ' + now.weight + ' kg' : 'Best weight ' + now.weight + ' kg');
     }
     if (lines.length) celebrate(name, lines);
   }
@@ -2333,11 +2321,11 @@
       var h = sortedHist(ex.id);
       var ts = h.find(function(s) { return s.date === t; });
       if (!ts) return;
-      var before = bestOf(h.filter(function(s) { return s.date < t; }), barOf(ex.name));
-      var nb = bestOf([ts], barOf(ex.name));
-      var isPr = (before.e1rm > 0 && nb.e1rm > before.e1rm + 0.05) || (before.weight > 0 && nb.weight > before.weight);
+      var before = bestOf(h.filter(function(s) { return s.date < t; }), loadAdj(ex.name));
+      var nb = bestOf([ts], loadAdj(ex.name));
+      var isPr = (before.e1rm > 0 && nb.e1rm > before.e1rm + 0.05) || (before.load > 0 && nb.load > before.load);
       sets += ts.sets.length;
-      vol += volumeOf(ts, barOf(ex.name)) || 0;
+      vol += volumeOf(ts, loadAdj(ex.name)) || 0;
       ts.sets.forEach(function(s) { if (s.at) ats.push(s.at); });
       if (isPr) prs.push(ex.name);
       rows += '<div class="sum-ex"><div class="sum-ex-name">' + esc(ex.name) + (isPr ? ' <span class="pr-badge">PR</span>' : '') + '</div>' +
@@ -2352,7 +2340,7 @@
     var pVol = 0, pSets = 0;
     if (prevDate) flat.forEach(function(ex) {
       var s = (entries[ex.id] || []).find(function(x) { return x.date === prevDate; });
-      if (s) { pSets += s.sets.length; pVol += volumeOf(s, barOf(ex.name)) || 0; }
+      if (s) { pSets += s.sets.length; pVol += volumeOf(s, loadAdj(ex.name)) || 0; }
     });
 
     ats.sort();
@@ -2478,7 +2466,7 @@
   function chartHtml(key, hist, bar) {
     // A session still in progress today would drag the line down mid-workout.
     var f = findEx(key);
-    if (bar == null) bar = f ? barOf(f.ex.name) : 0;
+    if (bar == null) bar = f ? loadAdj(f.ex.name) : 0;
     if (f && !exDone(f.ex)) hist = hist.filter(function(h) { return h.date !== todayStr(); });
     if (hist.length < 2) return '';
     var allBW = hist.every(function(h) { return h.sets.every(function(s) { return s.weight === 0; }); });
@@ -2630,7 +2618,7 @@
       });
       m.sessions = Object.keys(byDate).sort().map(function(d) {
         var x = byDate[d];
-        var bar = barOf(m.name);
+        var bar = loadAdj(m.name);
         x.e = bestOf([x], bar).e1rm;
         x.top = x.sets.reduce(function(b, s) { return (e1rm(s, bar) || 0) > (b ? e1rm(b, bar) || 0 : -1) ? s : b; }, null);
         return x;
@@ -2653,7 +2641,7 @@
     var out = [];
     for (var i = 0; i < n; i++) {
       var best = 0;
-      past.forEach(function(s) { var e = s.sets[i] ? e1rm(s.sets[i], barOf(m.name)) : 0; if (e > best) best = e; });
+      past.forEach(function(s) { var e = s.sets[i] ? e1rm(s.sets[i], loadAdj(m.name)) : 0; if (e > best) best = e; });
       out.push(best || fallback);
     }
     return out;
@@ -2793,9 +2781,9 @@
     }
     var cA = currentE(mA), cB = currentE(mB);
     var ratio = cB / cA;
-    var eA = (wa + barOf(mA.name)) * (1 + ra / 30);
+    var eA = realW(wa, loadAdj(mA.name)) * (1 + ra / 30);
     var eB = eA * ratio;
-    var reps = predReps(eB, wb + barOf(mB.name));
+    var reps = predReps(eB, realW(wb, loadAdj(mB.name)));
 
     var cutoff = addDays(todayStr(), -42);
     var recent = function(m) { return m.withE.filter(function(s) { return s.date >= cutoff; }).length; };
@@ -2900,7 +2888,7 @@
         '<div class="m"><b>' + esc(m.name) + '</b><small>' + sub + '</small></div>' + sparkSvg(vals) + '</div>';
     }).join('') + '</div>';
     var sel = mv[liftSel];
-    var chart = chartHtml(sel.ids[0], sel.sessions, barOf(sel.name));
+    var chart = chartHtml(sel.ids[0], sel.sessions, loadAdj(sel.name));
     h += '<div class="sech2"><span>' + esc(sel.name) + '</span></div>' +
       '<div class="chartbox glass">' + (chart || '<p class="hint" style="margin:0;">Needs at least two sessions for a chart.</p>') + '</div>';
     return h;
@@ -3369,10 +3357,10 @@
     if (String(label).length <= 4) return label;
     return w.map(function(x) { return x === '&' ? '&' : x.charAt(0).toUpperCase(); }).join('');
   }
-  // Rest weekdays of a plan (0 = Sunday). A 5-day plan defaults to Tuesday and Sunday.
+  // Rest weekdays of a plan (0 = Sunday). A 5-day plan defaults to Tuesday and Sunday, a 4-day one to Tuesday and the weekend.
   function restDaysOf(plan) {
     if (Array.isArray(plan.restDays)) return plan.restDays;
-    return plan.days.length === 5 ? [2, 0] : [];
+    return plan.days.length === 5 ? [2, 0] : plan.days.length === 4 ? [2, 6, 0] : [];
   }
 
   // This week, Monday to Sunday: what was trained, what's next in the rotation, rest days.
@@ -3472,7 +3460,8 @@
       var w = exWhere(id), src = id === ex.id ? ex : (w && w.ex) || ex;
       var label = w ? (w.day.label || w.day.name || '') + (w.other ? ' (' + w.other + ')' : '') : '';
       (entries[id] || []).forEach(function(s) {
-        if (s.date < today && s.sets && s.sets.length) out.push({ date: s.date, sets: s.sets, lo: src.repMin, hi: src.repMax, label: label, own: id === ex.id });
+        // sessions logged without reps (the first test week) say nothing about strength: skip them
+        if (s.date < today && s.sets && s.sets.some(function(x) { return x.reps > 0; })) out.push({ date: s.date, sets: s.sets, lo: src.repMin, hi: src.repMax, label: label, own: id === ex.id });
       });
     });
     return out.sort(function(a, b) { return a.date.localeCompare(b.date) || (a.own ? 1 : 0) - (b.own ? 1 : 0); });
@@ -3480,19 +3469,33 @@
   // A session's strength: best estimated 1RM, counting the reps that were left in the tank.
   function sessE(s, bar) {
     var b = 0;
-    s.sets.forEach(function(x) { var w = (x.weight || 0) + (bar || 0); if (w > 0 && x.reps > 0) b = Math.max(b, w * (1 + (x.reps + (x.rir != null ? Math.min(3, x.rir) : 0)) / 30)); });
+    s.sets.forEach(function(x) { var w = realW(x.weight, bar); if (w > 0 && x.reps > 0) b = Math.max(b, w * (1 + (x.reps + (x.rir != null ? Math.min(3, x.rir) : 0)) / 30)); });
     return b;
   }
   // Double progression on the last session in this rep range, wherever it was done: every working
   // set at the top of the range → more weight; the first set (or two sets) under the bottom → less,
   // unless the sessions before show it was an off day; no progress over three to four sessions →
   // a step down to build back up; otherwise the same weight with one more rep per set.
+  // Assisted exercises run on "load" = bodyweight minus the assistance, so the usual rules apply
+  // (more load = less help) and the answer is turned back into kilos of assistance.
   function coach(ex) {
+    var adj = loadAdj(ex.name);
+    if (!(adj && adj.inv)) return coachCore(ex, coachPool(ex), barOf(ex.name), null);
+    var pool = coachPool(ex).map(function(s) {
+      var c = {}; for (var k in s) c[k] = s[k];
+      c.sets = s.sets.map(function(x) { var y = {}; for (var j in x) y[j] = x[j]; y.weight = realW(x.weight, adj); return y; });
+      return c;
+    });
+    var res = coachCore(ex, pool, 0, function(w) { var a = round1(adj.k - w); return '<b>' + (a <= 0 ? 'no assistance' : a + ' kg of assistance') + '</b>'; });
+    if (res.weight != null) res.weight = Math.max(0, round1(adj.k - res.weight));
+    res.msg = res.msg.replace(/go up to/g, '\u0001').replace(/drop to/g, 'go up to').replace(/\u0001/g, 'go down to');
+    return res;
+  }
+  function coachCore(ex, pool, bar, Bfmt) {
     var today = todayStr();
-    var pool = coachPool(ex);
-    var n = ex.sets, lo = ex.repMin, hi = ex.repMax, step = weightStep(ex), bar = barOf(ex.name);
+    var n = ex.sets, lo = ex.repMin, hi = ex.repMax, step = weightStep(ex);
     var fill = function(r) { var a = []; for (var i = 0; i < n; i++) a.push(r); return a; };
-    var B = function(w) { return '<b>' + (w === 0 ? (bar ? 'the empty bar' : 'bodyweight') : round1(w) + ' kg') + '</b>'; };
+    var B = Bfmt || function(w) { return '<b>' + (w === 0 ? (bar ? 'the empty bar' : 'bodyweight') : round1(w) + ' kg') + '</b>'; };
     var aim = Math.max(lo, hi - 2);
     var dayGap = function(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); };
     if (!pool.length) {
@@ -3513,10 +3516,10 @@
         msg: 'Last done for ' + latest.lo + '–' + latest.hi + ' reps. For ' + lo + '–' + hi + ' here, start at ' + B(cw) + ' for about <b>' + aim + '</b> reps.' };
     }
     var L = near[near.length - 1];
-    return coachRules(ex, L, near, trend, gap, fill, B, step);
+    return coachRules(ex, L, near, trend, gap, fill, B, step, bar);
   }
-  function coachRules(ex, L, near, trend, gap, fill, B, step) {
-    var n = ex.sets, lo = ex.repMin, hi = ex.repMax, bar = barOf(ex.name);
+  function coachRules(ex, L, near, trend, gap, fill, B, step, bar) {
+    var n = ex.sets, lo = ex.repMin, hi = ex.repMax;
     var topW = Math.max.apply(null, L.sets.map(function(s) { return s.weight || 0; }));
     var work = L.sets.filter(function(s) { return (s.weight || 0) === topW; });
     var reps = work.map(function(s) { return s.reps || 0; });
@@ -3539,7 +3542,16 @@
       return { act: 'deload', weight: dw, reps: fill(Math.min(hi, Math.max(lo, reps[0]))), msg: 'Deload week: ' + B(dw) + ' and stop with 3+ reps left. Recover now, push again next week.' };
     }
     if (gap >= 21 && topW > 0) {
-      return { act: 'back', weight: down(topW), reps: fill(hi), msg: 'Back after ' + gap + ' days — ease in at ' + B(down(topW)) + ', then build up again.' };
+      // a few weeks off barely costs strength: ease in with fewer reps at the same weight; after six
+      // weeks or more, about 10% less load (never more than that, so light dumbbells don't halve)
+      if (gap < 42) {
+        var easeReps = [];
+        for (var q0 = 0; q0 < n; q0++) easeReps.push(Math.min(hi, Math.max(lo, (reps[q0] != null ? reps[q0] : reps[reps.length - 1]) - 2)));
+        return { act: 'hold', weight: topW, reps: easeReps, msg: 'Back after ' + gap + ' days — stay at ' + B(topW) + ' and stop about 2 reps short of last time: <b>' + easeReps.join(' · ') + '</b>.' };
+      }
+      var backW = round1(Math.max(bar ? 0 : Math.min(step, topW), Math.round(((topW + bar) * 0.9 - bar) / step) * step));
+      if (backW > topW) backW = topW;
+      return { act: 'back', weight: backW, reps: fill(Math.min(hi, Math.max(lo, reps[0]))), msg: 'Back after ' + gap + ' days — ease in at ' + B(backW) + ', then build up again.' };
     }
     if (L.sets.length > work.length) {
       return { act: 'hold', weight: topW, reps: fill(reps[0] || lo), msg: 'Last time only ' + work.length + ' of ' + L.sets.length + ' sets were at ' + B(topW) + ' — do all ' + n + ' there; warm-up sets aren\'t logged.' };
@@ -3611,7 +3623,7 @@
   var SETUP = {
     'lat pulldown': 'Overhand, hands just outside shoulder width · bar to upper chest',
     'pull-ups / lat pulldown': 'Overhand, hands just outside shoulder width · chest up to the bar',
-    'pull-ups / assisted pull-ups': 'Overhand, hands just outside shoulder width · from a full hang, chin over the bar',
+    'pull-ups / assisted pull-ups': 'Overhand, hands just outside shoulder width · from a full hang, chin over the bar · kg = assistance',
     'single-arm cable pulldown': 'D-handle, palm facing in · elbow down to your side',
     'incline dumbbell press': 'Bench at 30° · elbows about 45° from your body',
     'incline barbell press': 'Bench at 30° · hands about 1.5× shoulder width · bar to upper chest',
@@ -3669,6 +3681,17 @@
   // Barbell lifts are logged as plates only (Gianluca, 19 Nov 2026): the weight typed is what's loaded,
   // and the bar (20 kg, 10 kg for the EZ bar) is added back wherever the maths needs the real load.
   function barOf(name) { return eqOf(name) === 'bb' ? (/ez/i.test(name) ? 10 : 20) : 0; }
+  // Assisted exercises are logged as kilos of assistance (Gianluca, 24 Nov 2026): less is harder.
+  function isAssisted(name) { return /assist/i.test(name); }
+  function bodyKg() {
+    var m = (body.measures || []).filter(function(x) { return x && x.weight > 0; })
+      .sort(function(a, b) { return String(a.date).localeCompare(String(b.date)); });
+    return m.length ? m[m.length - 1].weight : 75;
+  }
+  // How to turn a logged weight into what the muscles move: a number is the bar to add,
+  // { inv, k } means bodyweight k minus the assistance.
+  function loadAdj(name) { return isAssisted(name) ? { inv: true, k: bodyKg() } : barOf(name); }
+  function realW(w, adj) { w = w || 0; return adj && adj.inv ? Math.max(0, adj.k - w) : w + (adj || 0); }
   // Per-side plates for a barbell weight logged as plates only.
   function platesText(ex, w) {
     var bar = barOf(ex.name) || 20;
@@ -3790,7 +3813,7 @@
 
   function sessionHtml(day, models, prog, sp) {
     var vol = 0;
-    models.forEach(function(m) { if (m.todaySess) vol += volumeOf(m.todaySess, barOf(m.ex.name)) || 0; });
+    models.forEach(function(m) { if (m.todaySess) vol += volumeOf(m.todaySess, loadAdj(m.ex.name)) || 0; });
     var fi = Math.max(0, models.findIndex(function(m) { return m.key === focusKey; }));
     var h = '<div class="wtop">' +
         '<button class="ib" data-back="1" aria-label="Back to today">' + CHEV_D.replace('class="chev"', '') + '</button>' +
@@ -4006,8 +4029,8 @@
       var hint = progressionHint(ex, hintSess);
       var hintHtml = hint ? '<div class="easy-note">' + hint + '</div>' : '';
 
-      var bar = barOf(ex.name);
-      var best = bestOf(hist, bar);
+      var bar = barOf(ex.name), adj = loadAdj(ex.name), assisted = isAssisted(ex.name);
+      var best = bestOf(hist, adj);
       var isPr = !!(last && best.e1rmDate && best.e1rmDate === last.date && hist.length > 1);
       var prHtml = isPr ? ' <span class="pr-badge">PR</span>' : '';
 
@@ -4032,11 +4055,11 @@
       var prevSess = todaySess ? prev : last;
       var nDone = todaySess ? todaySess.sets.length : 0;
       var exComplete = exDone(ex);
-      var strengths = setStrength(mvMap[movementKey(ex.name)], ex.sets);
+      var strengths = isAssisted(ex.name) ? null : setStrength(mvMap[movementKey(ex.name)], ex.sets);
       var plan = coach(ex);
       var setInputs = '';
       if (!nDone) setInputs += '<div class="set-hint">Tap ✓ after each set — the rest timer starts on its own.' + (strengths ? ' ≈ = reps your recent sessions predict at that weight.' : '') + '</div>';
-      setInputs += '<div class="set-head"><span>Set</span><span>Previous</span><span>kg' + (bar ? ' <small style="opacity:.7;">plates</small>' : '') + '</span><span>Reps <small style="opacity:.7;">' + ex.repMin + '–' + ex.repMax + '</small></span><span></span></div>';
+      setInputs += '<div class="set-head"><span>Set</span><span>Previous</span><span>kg' + (bar ? ' <small style="opacity:.7;">plates</small>' : assisted ? ' <small style="opacity:.7;">assist</small>' : '') + '</span><span>Reps <small style="opacity:.7;">' + ex.repMin + '–' + ex.repMax + '</small></span><span></span></div>';
       // warm-up sets sit in the table above set 1, until the first working set is logged
       if (!nDone && warmupEligible(day, ex)) {
         var w1 = draft && draft.w[0] !== undefined ? parseFloat(draft.w[0]) : (plan.weight != null ? plan.weight : prevSess && prevSess.sets[0] ? prevSess.sets[0].weight : NaN);
@@ -4072,7 +4095,7 @@
           '<div class="set-row' + (isDone ? ' done' : '') + (isNext ? ' next' : '') + (pop ? ' pop' : '') + '">' +
             '<div class="set-label">' + i + '</div>' +
             '<div class="prevc">' + (ps ? esc(fmtW(ps.weight).replace('kg', '') + (ps.reps ? ' × ' + ps.reps : '')) : '—') + '</div>' +
-            '<input type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + (bar ? '0 = bar' : '0 = BW') + '" value="' + esc(pw) + '" id="w-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + '>' +
+            '<input type="number" inputmode="decimal" step="0.5" min="0" placeholder="' + (bar ? '0 = bar' : assisted ? '0 = none' : '0 = BW') + '" value="' + esc(pw) + '" id="w-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + '>' +
             '<div class="rep-cell"><input type="number" inputmode="numeric" step="1" min="0" placeholder="—" value="' + esc(pr) + '" id="r-' + key + '-' + i + '" data-draft="' + key + '" data-setcount="' + ex.sets + '"' + doneAttr + '>' + tgt + '</div>' +
             '<button class="set-check' + (isNext ? ' next' : '') + '" data-check="' + key + '" data-i="' + i + '" aria-label="Set ' + i + ' done"' +
               ((isDone && i !== nDone) || (!isDone && !isNext) ? ' disabled' : '') + '>' + CHECK + '</button>' +
@@ -4093,7 +4116,7 @@
 
       var statsHtml = '';
       if (hist.length) {
-        var lastVol = last ? volumeOf(last, bar) : null;
+        var lastVol = last ? volumeOf(last, adj) : null;
         statsHtml = '<div class="stats">' +
           '<div class="stat">Best weight<b>' + (best.weight ? best.weight + ' kg' : '—') + '</b></div>' +
           '<div class="stat">Est. 1RM<b>' + (best.e1rm ? round1(best.e1rm) + ' kg' : '—') + '</b></div>' +
@@ -4106,7 +4129,7 @@
           var reps = (s.reps && s.reps > 0) ? ' × ' + s.reps : '';
           return '<span class="set-chip">S' + (idx + 1) + ': ' + fmtW(s.weight) + reps + '</span>';
         }).join('');
-        var vol = volumeOf(h, bar);
+        var vol = volumeOf(h, adj);
         var volTxt = vol ? ' · ' + round1(vol) + 'kg vol' : '';
         // logged on the wrong one of main/alternatives: move it across from the exercise menu
         var mv = vars.length > 1
@@ -4532,7 +4555,8 @@
   }
   function restText(plan) {
     var rest = restDaysOf(plan).slice().sort(function(a, b) { return ((a + 6) % 7) - ((b + 6) % 7); });
-    return rest.length ? 'rest ' + rest.map(function(d) { return DAYN[d]; }).join(' & ') : 'no rest days set';
+    var names = rest.map(function(d) { return DAYN[d]; });
+    return names.length ? 'rest ' + (names.length > 2 ? names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1] : names.join(' & ')) : 'no rest days set';
   }
 
   function renderEdit() {
@@ -5567,6 +5591,43 @@
     if (changed) saveEntries();
     prefs.fixBenchBar1116 = true;
     prefs.benchPlates1119 = true;
+    savePrefs();
+  })();
+  // One-off change (24 Nov 2026): legs once a week. Lower B becomes a rest day and Lower A becomes a
+  // complete leg day: the Romanian deadlift moves in (dumbbell RDL as its alternative, no longer under
+  // leg curl). Machine chest press: the October sessions were on another machine, so they go.
+  (function() {
+    if (prefs.fourDay1124) return;
+    store.list.forEach(function(p) {
+      if (p.template !== 'aesthetic') return;
+      var la = p.days.find(function(d) { return d.id === 'la'; });
+      var lbAt = p.days.findIndex(function(d) { return d.id === 'lb'; });
+      if (!la || lbAt < 0) return;
+      var lb = p.days[lbAt];
+      var rdl = lb.exercises.find(function(e) { return e.id === 'day3_romanian_deadlift'; });
+      if (rdl && !la.exercises.some(function(e) { return e.id === rdl.id; })) {
+        var dbr = null;
+        la.exercises.forEach(function(e) {
+          var at = (e.alts || []).findIndex(function(a) { return a.id === 'la_dumbbell_rdl'; });
+          if (at >= 0) { dbr = e.alts[at]; e.alts.splice(at, 1); }
+        });
+        dbr = dbr || { id: 'la_dumbbell_rdl', name: 'Dumbbell Romanian deadlift', sets: 3, repMin: 10, repMax: 12 };
+        dbr.restSec = 120;
+        rdl.restSec = 150;
+        rdl.alts = [dbr];
+        la.exercises.splice(1, 0, rdl);
+      }
+      if (la.label === 'Lower A') la.label = 'Lower';
+      p.days.splice(lbAt, 1);
+    });
+    routine = activePlan().days;
+    saveRoutine();
+    var cp = entries.day1_flat_machine_chest_press;
+    if (cp) {
+      var keep = cp.filter(function(s) { return s.date >= '2026-11-01'; });
+      if (keep.length !== cp.length) { if (keep.length) entries.day1_flat_machine_chest_press = keep; else delete entries.day1_flat_machine_chest_press; saveEntries(); }
+    }
+    prefs.fourDay1124 = true;
     savePrefs();
   })();
   activeDay = pickStartDay();
