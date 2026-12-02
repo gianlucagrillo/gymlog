@@ -133,6 +133,10 @@ required):
     https://commons.wikimedia.org/wiki/File:Kobe_Bryant_Drives2.jpg
   - `img/day-ali-london.jpg` (Delts & Arms) — Muhammad Ali vs Brian London, 1966, PA — public domain —
     https://commons.wikimedia.org/wiki/File:Muhammad_Ali_fights_Brian_London_on_August_6,_1966.jpg
+  Upper B (v57) shows a personal photo instead of Jon Jones when it can: it's not ours to publish, so it
+  isn't in this repo. It sits in the private data repo (`img/day-hawk-arrow.jpg`), is downloaded with
+  the sync token and kept on the phone (Cache Storage `gymlog-private`, kept across updates). Without
+  sync, or before the first download, Upper B keeps the Jon Jones photo.
 
 v24 colours: Settings → Colours switches between Ember (the original warm theme)
 and four Petrol themes — the same deep petrol-blue base (#020F12) with a different

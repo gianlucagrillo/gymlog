@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gymlog-cache-v56';
+const CACHE_NAME = 'gymlog-cache-v57';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './img/run-road.jpg', './img/hike-sunset.jpg', './img/rain-night.jpg', './img/boxer-backlit.jpg', './img/boxer-blue.jpg',
   './img/shadowbox-sunset.jpg', './img/battle-ropes.jpg', './img/cyclist-climb.jpg', './img/surf-barrel.jpg', './img/high-kick.jpg',
@@ -14,7 +14,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      // 'gymlog-private' holds personal photos from the private data repo: never wiped on update
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== 'gymlog-private').map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

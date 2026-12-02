@@ -1496,7 +1496,7 @@
   function photoBg(p, y) {
     if (!p) return '';
     var py = p[2] == null ? (y || 45) + '%' : typeof p[2] === 'string' ? p[2] : p[2] + '%';
-    var st = '--ph:url(img/' + p[0] + '.jpg);--pp:' + p[1] + '% ' + py;
+    var st = '--ph:url(' + (privUrl[p[0]] || 'img/' + p[0] + '.jpg') + ');--pp:' + p[1] + '% ' + py;
     // a photo pushed down by px: fade its top edge into the dark band above it
     if (typeof p[2] === 'string') st += ';--ovx:linear-gradient(180deg,#1C1512 ' + p[2] + ',rgba(28,21,18,0) calc(' + p[2] + ' + 90px))';
     return '<i class="pglow" style="' + st + '"></i><i class="pbg" style="' + st + '"></i>';
@@ -1518,7 +1518,48 @@
     lb: ['day-kobe-drive', 50, 45], da: ['day-ali-london', 62, 50]
   };
   var DAY_PHOTO_ORDER = ['ua', 'la', 'ub', 'lb', 'da'];
+  // Personal day photos (Gianluca, 2 Dec 2026) that are not ours to publish: they live in the private
+  // data repo, are downloaded with the sync token and kept on the phone only. Until one is available
+  // (no sync set up, offline on first run) the day keeps its public photo above.
+  var PRIVATE_DAY_PHOTO = { ub: ['day-hawk-arrow', 50, 50] };
+  var PRIV_CACHE = 'gymlog-private';
+  var privUrl = {};
+  function loadPrivatePhotos() {
+    if (!window.caches) return;
+    Object.keys(PRIVATE_DAY_PHOTO).forEach(function(id) {
+      var name = PRIVATE_DAY_PHOTO[id][0], path = 'img/' + name + '.jpg', key = './private/' + path;
+      var show = function(blob) {
+        if (!blob || !blob.size) return;
+        if (privUrl[name]) URL.revokeObjectURL(privUrl[name]);
+        privUrl[name] = URL.createObjectURL(blob);
+        // don't pull the page from under a field being typed in: the next render picks it up
+        var a = document.activeElement;
+        if (!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) render();
+      };
+      caches.open(PRIV_CACHE).then(function(cache) {
+        return cache.match(key).then(function(hit) {
+          var etag = hit ? hit.headers.get('X-Etag') || '' : '';
+          var shown = hit ? hit.blob().then(show) : Promise.resolve();
+          if (!syncOn() || !navigator.onLine) return shown;
+          var h = { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github.raw' };
+          if (etag) h['If-None-Match'] = etag;
+          return shown.then(function() {
+            return fetch('https://api.github.com/repos/' + sync.repo + '/contents/' + path, { cache: 'no-store', headers: h });
+          }).then(function(r) {
+            if (r.status === 304 || !r.ok) return;
+            return r.blob().then(function(raw) {
+              var b = new Blob([raw], { type: 'image/jpeg' });
+              var res = new Response(b, { headers: { 'Content-Type': 'image/jpeg', 'X-Etag': r.headers.get('ETag') || '' } });
+              return cache.put(key, res).then(function() { show(b); });
+            });
+          });
+        });
+      }).catch(function() {});
+    });
+  }
   function dayPhoto(day) {
+    var pp = PRIVATE_DAY_PHOTO[day.id];
+    if (pp && privUrl[pp[0]]) return pp;
     var p = DAY_PHOTO[day.id];
     if (!p) {
       // a day of another routine: same set of photos, by position in the week
@@ -5797,6 +5838,7 @@
   };
 
   render();
+  loadPrivatePhotos();
   if (sync.dirty) pushSync();
 })();
 </script>
