@@ -281,6 +281,14 @@ v59: the app is built around a 6-month goal — 75 kg at ≤9% body fat by Sun 1
   Body measurements gain the neck; Today's weigh-ins feed the bodyweight chart.
 - Synced as `goal` in `data.json` (setup answers, daily log, dates, DEXA, adjustments).
 
+v60: Garmin and FitDays, through Android's Health Connect (Android app only). Settings → Garmin &
+FitDays (or the card on Today) opens the Health Connect permission screen; then, at start and every
+time the app comes back (at most every 5 minutes), the last days are read: daily steps (Health
+Connect's de-duplicated total), the first weight and body-fat reading of each day, sleep (awake time
+left out, counted on the day you wake up). They fill the daily log (`goal.days[d].auto` marks them);
+anything typed by hand wins. The steps question in the setup is pre-filled with the 30-day Garmin
+average, which is also the steps baseline until the baseline week has its own.
+
 The details below describe the features, which are unchanged.
 
 ## What it does

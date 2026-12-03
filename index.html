@@ -5596,6 +5596,11 @@
         }).join('') + '</div></div>' +
         '<div class="srow">' + tile('drop') + '<div class="m">DEXA results<small>' + (goal.dexa.length ? goal.dexa.map(function(x) { return fmtDate(x.date) + ': ' + x.bf + '%'; }).join(' · ') : 'Overrides the scale and tape for 8 weeks') + '</small></div></div>' +
         '<div class="sbody"><div class="inrow" style="margin-top:0;"><input type="date" id="dx-date" value="' + todayStr() + '" style="flex:1.3;"><input type="number" inputmode="decimal" step="0.1" id="dx-bf" placeholder="fat %"><button class="ghost" id="dx-add">Add</button></div></div>' +
+        '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (!hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
+          : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '')
+          : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
+          (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
+        (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync now</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
       '</div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
       '<div class="glist glass">' +
@@ -5652,6 +5657,9 @@
     document.getElementById('cycle-start').addEventListener('change', saveCycle);
     document.getElementById('cycle-weeks').addEventListener('change', saveCycle);
     document.getElementById('set-setup').addEventListener('click', function() { openSetup(0); });
+    var hcs = document.getElementById('hc-sync'), hcp = document.getElementById('hc-perm');
+    if (hcs) hcs.addEventListener('click', function() { healthSync(true); setTimeout(renderData, 2500); });
+    if (hcp) hcp.addEventListener('click', healthConnect);
     document.getElementById('set-routine').addEventListener('click', function() { view = 'edit'; render(); window.scrollTo(0, 0); });
     root.querySelectorAll('[data-route]').forEach(function(b) {
       b.addEventListener('click', function() {
@@ -5866,6 +5874,8 @@
   function gSet(d, k, v) {
     var x = goal.days[d] || (goal.days[d] = {});
     if (v === null || v === undefined || v === '') delete x[k]; else x[k] = v;
+    // typed by hand: no longer the automatic value (Health Connect won't overwrite it)
+    if (x.auto && x.auto[k]) { delete x.auto[k]; if (k === 'w') delete x.wSrc; if (!Object.keys(x.auto).length) delete x.auto; }
     if (!Object.keys(x).length) delete goal.days[d];
     saveGoal();
   }
@@ -6011,6 +6021,7 @@
     var from = addDays(gStart(), -7), to = addDays(gStart(), -1);
     var v = Object.keys(goal.days).filter(function(d) { return d >= from && d <= to && goal.days[d].st > 0; }).map(function(d) { return goal.days[d].st; });
     if (v.length >= 3) return avg(v);
+    if (goal.health && goal.health.avgSteps && hcHas('steps')) return goal.health.avgSteps;
     return gp().steps || 6000;
   }
   function stepsAdj(d) { return goal.adjust.filter(function(a) { return a.from <= d && a.steps; }).reduce(function(s, a) { return s + a.steps; }, 0); }
@@ -6247,9 +6258,14 @@
       s.f.forEach(function(f) {
         var v = setupVal(f.k);
         if (v === undefined && f.def !== undefined) v = f.def;
+        var hint = f.hint;
+        if (f.k === 'steps' && hcHas('steps') && goal.health.avgSteps) {
+          if (!setupVal('steps') || setupVal('steps') === f.def) v = goal.health.avgSteps;
+          hint = 'From your Garmin: ' + fmtK(goal.health.avgSteps) + ' a day over the last 30 days';
+        } else if (f.k === 'steps' && hcAvail() && !hcOn()) hint = f.hint + ' — or link Garmin first (Today or Settings) and it fills itself';
         h += '<div class="q" data-q="' + f.k + '">';
         if (f.type === 'events') { h += eventsFieldHtml(); h += '</div>'; return; }
-        h += '<span>' + esc(f.label) + (f.unit ? ' · ' + f.unit : '') + '</span>' + (f.hint ? '<small>' + esc(f.hint) + '</small>' : '');
+        h += '<span>' + esc(f.label) + (f.unit ? ' · ' + f.unit : '') + '</span>' + (hint ? '<small>' + esc(hint) + '</small>' : '');
         if (f.type === 'chips' || f.type === 'multi') {
           var sel = f.type === 'multi' ? (v || []) : [v];
           h += '<div class="opts">' + f.opts.map(function(o) {
@@ -6459,7 +6475,7 @@
     var ph = dt.phase, prev = trendAt(addDays(t, -1)), h = '<div class="gcard glass"><h3>Morning<em>' + (lg.sick ? 'sick day' : '') + '</em></h3>';
     if (lg.w > 0) {
       var tr = trendAt(t), wk = slopeKgWeek(14, t);
-      h += '<div class="big">' + lg.w + '<small>kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') + '</small></div>' +
+      h += '<div class="big">' + lg.w + '<small>kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') + (lg.auto && lg.auto.w ? ' · ' + esc(lg.wSrc || 'Health Connect') : '') + '</small></div>' +
         '<p>' + (lg.sick ? 'Not counted in the trend while you\'re sick.' : 'Trend <b>' + round1(tr) + ' kg</b>' + (wk != null ? ' · ' + (wk <= 0 ? '−' : '+') + Math.abs(round1(wk)) + ' kg a week' : '') + '.') +
         ' <button class="lnk" data-wedit="1">Change</button></p>';
     } else {
@@ -6468,10 +6484,10 @@
         '<input type="number" inputmode="decimal" step="0.1" id="g-bf" placeholder="fat %" style="flex:.8;"><span class="u">%</span>' +
         '<button id="g-wsave">Save</button></div>';
     }
-    var sl = lg.sl;
-    h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + sl + ' h</b>' : '') + '</p><div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
+    var sl = lg.sl, slAuto = lg.auto && lg.auto.sl;
+    h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + round1(sl) + ' h</b>' + (slAuto ? ' · from Garmin' + (sl < 7 ? ' — short: go to bed earlier tonight' : '') : '') : '') + '</p>' + (slAuto ? '' : '<div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
       return '<button class="' + (sl === v ? 'on' : '') + '" data-sleep="' + v + '">' + (v === 5 ? '≤5' : v === 9 ? '9+' : String(v).replace('.5', '½')) + '</button>';
-    }).join('') + '</div>' +
+    }).join('') + '</div>') +
       '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button> · <button class="lnk" data-gobody="1">Upload scale report</button></p></div>';
     return h;
   }
@@ -6521,7 +6537,7 @@
     var st = lg.st, wa = lg.wa || 0;
     var h = '<div class="hgrid">' +
       '<div class="hb glass' + (st >= dt.steps ? ' ok' : '') + '"><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '<span> / ' + fmtK(dt.steps) + '</span></b>' +
-        '<em>' + (dt.train ? 'Training day' : 'Rest day: walk more') + '</em><div class="hbtn"><input type="number" inputmode="numeric" id="g-steps" placeholder="steps" value="' + (st || '') + '"></div></div>' +
+        '<em>' + (hcHas('steps') ? 'From Garmin · ' + hcAgo() : dt.train ? 'Training day' : 'Rest day: walk more') + '</em>' + (hcHas('steps') ? '' : '<div class="hbtn"><input type="number" inputmode="numeric" id="g-steps" placeholder="steps" value="' + (st || '') + '"></div>') + '</div>' +
       '<div class="hb glass' + (wa >= dt.water ? ' ok' : '') + '"><small>Water</small><b>' + wa + '<span> / ' + dt.water + ' L</span></b>' +
         '<em>' + (dt.train ? '+0.5 L for training' : 'Through the day') + '</em><div class="hbtn"><button class="ghost" data-water="-0.25">−</button><button class="ghost" data-water="0.5">+0.5 L</button></div></div>';
     if (p.creatine === 'have' || goal.ready.creatine) h += '<div class="hb glass' + (lg.cr ? ' ok' : '') + '"><small>Creatine</small><b>' + (lg.cr ? 'Taken' : '5 g') + '</b><em>Any time, every day</em>' +
@@ -6586,6 +6602,7 @@
     var h = '<div class="vhead"><div><p class="ov">' + esc(longDate(t)) + '</p><h1 class="ttl">Today</h1></div>' + headChip(t) + '</div>';
     h += phaseCardHtml(t, dt);
     if (!setupDone()) h += setupCardHtml();
+    h += hcCardHtml();
     if (dt.phase.id === 'pre' || dt.phase.id === 'base') h += readyCardHtml();
     h += morningCardHtml(t, lg, dt) + sundayTasksHtml(t) + trainCardHtml(t, dt, lg) + foodCardHtml(t, dt, lg) + habitsHtml(t, dt, lg) + closeDayHtml(t, lg, dt) + upcomingHtml(t) + tipHtml(t, dt);
     root.innerHTML = h;
@@ -6594,6 +6611,10 @@
   function bindToday(root, t) {
     var on = function(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { fn(b, e); }); }); };
     on('[data-goplan]', function() { view = 'strength'; progTab = 'plan'; render(); window.scrollTo(0, 0); });
+    on('[data-hc]', function(b) {
+      if (b.getAttribute('data-hc') === 'connect') healthConnect();
+      else { goal.health = goal.health || {}; goal.health.dismissed = true; saveGoal(); render(); }
+    });
     on('[data-setup]', function() { openSetup(); });
     on('[data-ready]', function(b) {
       var k = b.getAttribute('data-ready');
@@ -6715,6 +6736,86 @@
   }
   function bindPlan(root) {
     root.querySelectorAll('[data-setup-step]').forEach(function(b) { b.addEventListener('click', function() { openSetup(parseInt(b.getAttribute('data-setup-step'), 10)); }); });
+  }
+
+  // ---------- Health Connect (Android app): steps and sleep from Garmin, weight and body fat from FitDays ----------
+  // The app reads the last days from Health Connect and fills the daily log; a value typed by hand always
+  // wins over one that came in automatically (goal.days[d].auto lists the automatic ones).
+  // goal.health = { on, granted: ['steps', 'weight', 'fat', 'sleep'], last, at, avgSteps, err }
+  function hcAvail() { return !!(APP && typeof APP.healthStatus === 'function'); }
+  function hcStatus() { try { return APP.healthStatus(); } catch (e) { return 'none'; } }
+  function hcOn() { return hcAvail() && !!(goal.health && goal.health.on); }
+  function hcHas(k) { return hcOn() && (goal.health.granted || []).indexOf(k) >= 0; }
+  function srcName(pkg) { pkg = String(pkg || ''); return /garmin/i.test(pkg) ? 'Garmin' : /fitdays|icomon/i.test(pkg) ? 'FitDays' : pkg ? 'Health Connect' : ''; }
+  var hcLastRead = 0;
+  function healthSync(force) {
+    if (!hcOn()) return;
+    if (!force && Date.now() - hcLastRead < 5 * 60000) return;
+    hcLastRead = Date.now();
+    var to = todayStr(), min = addDays(to, -29);
+    var from = goal.health.last ? addDays(goal.health.last, -3) : min;
+    if (from < min) from = min;
+    appCall('healthRead', from, to);
+  }
+  function healthConnect() {
+    if (!hcAvail()) return;
+    var s = hcStatus();
+    if (s === 'none') { alert('Health Connect isn\'t available on this phone.'); return; }
+    appCall('healthConnect');
+  }
+  window.onHealthPerms = function(json) {
+    var g = [];
+    try { g = JSON.parse(json); } catch (e) {}
+    goal.health = goal.health || {};
+    goal.health.granted = g;
+    goal.health.on = g.length > 0;
+    saveGoal();
+    if (g.length) healthSync(true);
+    render();
+  };
+  window.onHealthData = function(json) {
+    var r;
+    try { r = JSON.parse(json); } catch (e) { return; }
+    goal.health = goal.health || {};
+    if (r.error) { goal.health.err = r.error; saveGoal(); return; }
+    if (r.granted) { goal.health.granted = r.granted; goal.health.on = r.granted.length > 0; }
+    var days = r.days || {}, changed = 0;
+    Object.keys(days).forEach(function(d) {
+      var h = days[d], x = goal.days[d] || {}, auto = x.auto || {};
+      ['st', 'w', 'bf', 'sl'].forEach(function(k) {
+        var v = h[k];
+        if (v == null || !(v > 0)) return;
+        if (k === 'sl' || k === 'bf') v = round1(v);
+        if (x[k] != null && !auto[k]) return;   // typed by hand: keep it
+        if (x[k] !== v) { x[k] = v; changed++; }
+        auto[k] = 1;
+      });
+      if (h.wSrc && auto.w) x.wSrc = srcName(h.wSrc);
+      if (Object.keys(auto).length) x.auto = auto;
+      if (Object.keys(x).length) goal.days[d] = x;
+    });
+    var st = Object.keys(days).filter(function(d) { return d < todayStr() && days[d].st > 0; }).map(function(d) { return days[d].st; });
+    if (st.length >= 7) goal.health.avgSteps = Math.round(avg(st));
+    goal.health.last = todayStr();
+    goal.health.at = new Date().toISOString();
+    goal.health.err = '';
+    saveGoal();
+    var a = document.activeElement, sheetOpen = !!document.getElementById('sheet').innerHTML;
+    if (changed && !sheetOpen && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && (view === 'today' || view === 'strength')) render();
+  };
+  function hcAgo() {
+    if (!goal.health || !goal.health.at) return 'not yet';
+    var m = Math.round((Date.now() - new Date(goal.health.at).getTime()) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) < 24 ? Math.round(m / 60) + ' h ago' : fmtDate(goal.health.last);
+  }
+  function hcCardHtml() {
+    if (!hcAvail() || hcOn() || (goal.health && goal.health.dismissed)) return '';
+    var st = hcStatus();
+    if (st === 'none') return '';
+    return '<div class="banner glass"><b>Link Garmin and FitDays</b>' +
+      '<p>Steps and sleep from your Garmin, weight and body fat from FitDays — filled in every day on their own, through Android\'s Health Connect.</p>' +
+      '<p style="margin-top:0;">First, once: in <b>Garmin Connect</b> → profile → Settings → Health Connect, allow steps, sleep and weight; in <b>FitDays</b> → Me → Health Connect (or Google Fit / Health), switch it on. Then:</p>' +
+      '<div class="row2"><button data-hc="connect">' + (st === 'update' ? 'Install Health Connect' : 'Connect') + '</button><button class="ghost" data-hc="later">Not now</button></div></div>';
   }
 
   // ---------- bootstrap ----------
@@ -6975,6 +7076,7 @@
   }
   if (APP) readSwVersion().then(function(v) { swVersion = v; });
   window.onAppResume = function() {
+    healthSync();
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
     paintSessClock();
@@ -6993,6 +7095,12 @@
 
   render();
   loadPrivatePhotos();
+  healthSync(true);
+  // Health Connect asking why the app reads health data
+  if (location.hash === '#health-privacy') {
+    history.replaceState(null, '', location.pathname + location.search);
+    alert('Gym log reads steps, sleep, weight and body fat from Health Connect to fill in your daily log. It never writes anything there. The data stays on this phone and, if sync is on, in your private GitHub repo — nowhere else.');
+  }
   if (sync.dirty) pushSync();
 })();
 </script>
