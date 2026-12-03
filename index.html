@@ -6816,13 +6816,15 @@
   function hcHas(k) { return hcOn() && (goal.health.granted || []).indexOf(k) >= 0; }
   function srcName(pkg) { pkg = String(pkg || ''); return /garmin/i.test(pkg) ? 'Garmin' : /fitdays|icomon/i.test(pkg) ? 'FitDays' : pkg ? 'Health Connect' : ''; }
   var hcLastRead = 0, HC_FULL = 2;   // 2: bedtime and wake-up times
+  // the APK build is part of it: a new build may read fields the old one couldn't
+  function hcFullKey() { return HC_FULL + '.' + (appBuild() || 0); }
   function healthSync(force) {
     if (!hcOn()) return;
     if (!force && Date.now() - hcLastRead < 5 * 60000) return;
     hcLastRead = Date.now();
     var to = todayStr(), min = addDays(to, -29);
     // a full 30-day read the first time, and again when the app learns to read something new (HC_FULL)
-    var from = goal.health.last && goal.health.full === HC_FULL ? addDays(goal.health.last, -3) : min;
+    var from = goal.health.last && goal.health.full === hcFullKey() ? addDays(goal.health.last, -3) : min;
     if (from < min) from = min;
     appCall('healthRead', from, to);
   }
@@ -6868,7 +6870,7 @@
     // days under 2,000 steps (sick, watch off) would drag the average down
     var st = Object.keys(days).filter(function(d) { return d < todayStr() && days[d].st >= 2000 && !gGet(d).sick; }).map(function(d) { return days[d].st; });
     if (st.length >= 7) goal.health.avgSteps = Math.round(avg(st));
-    if (Object.keys(days).length >= 25) goal.health.full = HC_FULL;
+    if (Object.keys(days).length >= 25) goal.health.full = hcFullKey();
     goal.health.last = todayStr();
     goal.health.at = new Date().toISOString();
     goal.health.err = '';

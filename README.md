@@ -299,6 +299,10 @@ are gone. The bedtime tile also says when you've been falling asleep lately. Whe
 new Health Connect field, the next read goes back 30 days again (`goal.health.full`). Step targets:
 average + 1,500 (8–10.5k), +1,000 on rest days.
 
+v65: the 30-day Health Connect re-read also happens after an Android app update
+(`goal.health.full` is now "field version.APK build"), so bedtimes and wake-up times from APK
+build 5+ fill the past month instead of only the days after the update.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
