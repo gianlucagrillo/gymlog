@@ -5625,6 +5625,8 @@
       '</div>' +
       '<div class="grp">Data</div>' +
       '<div class="glist glass">' +
+        (APP ? '<div class="srow">' + tile('down') + '<div class="m">Android app<small>' + (appBuild() ? 'Build ' + appBuild() : 'An older build') + (apkLatest ? ' · latest: build ' + apkLatest.build : '') + '</small></div><span class="v' + (apkOutdated() ? '' : ' gtext') + '">' + (apkOutdated() ? 'Update' : apkLatest ? 'Up to date' : '') + '</span></div>' +
+          (apkOutdated() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Download the update</button></a><p class="hint" style="margin:8px 0 0;">Open the downloaded file and install it over this one: your data stays.</p></div>' : '') : '') +
         '<div class="srow tap" id="sync-row">' + tile('gh') + '<div class="m">GitHub sync<small>' + (syncOn() ? esc(sync.repo) : 'Off') + '</small></div><span class="v' + (syncOn() ? ' gtext' : '') + '">' + (syncOn() ? 'On' : 'Set up') + '</span>' + (syncOpen ? CHEV_D : CHEV_R) + '</div>' +
         (syncOpen ? '<div class="sbody">' +
           (syncOn()
@@ -6880,6 +6882,10 @@
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) < 24 ? Math.round(m / 60) + ' h ago' : fmtDate(goal.health.last);
   }
   function hcCardHtml() {
+    // an app that isn't the latest build: one banner, the download goes through the phone's browser
+    if (apkOutdated()) return '<div class="banner glass"><b>New version of the app' + (apkLatest ? ' · build ' + apkLatest.build : '') + '</b>' +
+      '<p>' + (!hcAvail() ? 'It links Garmin and FitDays. ' : 'Wake-up and bedtime from Garmin, and updates offered right here. ') + 'Tap, open the downloaded file and install it over this one — your data stays.</p>' +
+      '<div class="row2"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button style="width:100%;pointer-events:none;">Download the update</button></a></div></div>';
     // an older Android app without Health Connect: offer the update
     if (APP && !hcAvail()) return '<div class="banner glass"><b>Update the app to link Garmin and FitDays</b>' +
       '<p>This version of the Android app can\'t read Health Connect yet. Install the new one over it — your data stays.</p>' +
@@ -6891,6 +6897,33 @@
       '<p>Steps and sleep from your Garmin, weight and body fat from FitDays — filled in every day on their own, through Android\'s Health Connect.</p>' +
       '<p style="margin-top:0;">First, once: in <b>Garmin Connect</b> → profile → Settings → Health Connect, allow steps, sleep and weight; in <b>FitDays</b> → Me → Health Connect (or Google Fit / Health), switch it on. Then:</p>' +
       '<div class="row2"><button data-hc="connect">' + (st === 'update' ? 'Install Health Connect' : 'Connect') + '</button><button class="ghost" data-hc="later">Not now</button></div></div>';
+  }
+
+  // ---------- Android app updates ----------
+  // The app tells its build (from build 6; older ones count as 0); the latest is the GitHub release
+  // "Gym log (build N)", checked at most once an hour. Outdated → a banner on Today and a row in Settings.
+  var APK_REL = 'https://api.github.com/repos/gianlucagrillo/gymlog-android/releases/latest';
+  var apkLatest = readJSON('gymlog-apk-latest', null);
+  function appBuild() {
+    if (!APP) return null;
+    if (typeof APP.appVersion === 'function') { try { return APP.appVersion(); } catch (e) {} }
+    return 0;
+  }
+  function apkOutdated() { if (!APP || !apkLatest) return false; var b = appBuild(); return !b || b < apkLatest.build; }
+  function checkApk() {
+    if (!APP || !navigator.onLine) return;
+    if (apkLatest && Date.now() - apkLatest.at < 3600000) return;
+    fetch(APK_REL, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(j) {
+        var m = j && String(j.name || '').match(/build (\d+)/);
+        if (!m) return;
+        var was = apkOutdated();
+        apkLatest = { build: parseInt(m[1], 10), at: Date.now() };
+        try { localStorage.setItem('gymlog-apk-latest', JSON.stringify(apkLatest)); } catch (e) {}
+        var a = document.activeElement;
+        if (apkOutdated() !== was && !document.getElementById('sheet').innerHTML && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && (view === 'today' || view === 'data')) render();
+      }).catch(function() {});
   }
 
   // ---------- bootstrap ----------
@@ -7152,6 +7185,7 @@
   if (APP) readSwVersion().then(function(v) { swVersion = v; });
   window.onAppResume = function() {
     healthSync();
+    checkApk();
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
     paintSessClock();
@@ -7171,6 +7205,7 @@
   render();
   loadPrivatePhotos();
   healthSync(true);
+  checkApk();
   // Health Connect asking why the app reads health data
   if (location.hash === '#health-privacy') {
     history.replaceState(null, '', location.pathname + location.search);
