@@ -1059,6 +1059,113 @@
   #gymlog .addph { display: block; text-align: center; margin-top: 10px; padding: 11px; border-radius: 99px; background: var(--glass); border: .5px solid var(--edge); color: var(--t1); font-size: 14px; font-weight: 500; cursor: pointer; }
   #gymlog .phbig { width: 100%; border-radius: 16px; display: block; }
   #gymlog .seg.sm { margin: 0 0 10px; }
+  #gymlog .seg button { min-width: 0; padding-left: 2px; padding-right: 2px; }
+
+  /* ======================= v59 goal plan: Today, Plan, setup ======================= */
+  #gymlog .vhead .ov { margin: 0; }
+  #gymlog .hchip { font-size: 11.5px; font-weight: 500; color: var(--t1); border-radius: 99px; padding: 7px 12px; background: var(--glass); border: .5px solid var(--edge); white-space: nowrap; margin-bottom: 4px; }
+  #gymlog .gcard { border-radius: 24px; padding: 16px 18px; margin-top: 12px; position: relative; }
+  #gymlog .gcard > h3 { margin: 0 0 10px; font-size: 10.5px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; font-weight: 500; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #gymlog .gcard > h3 em { font-style: normal; letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--t2); }
+  #gymlog .gcard p { font-size: 13px; color: var(--t2); line-height: 1.5; margin: 6px 0 0; }
+  #gymlog .gcard p b { color: var(--t1); font-weight: 600; }
+  #gymlog .gcard .big { font-size: 30px; font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+  #gymlog .gcard .big small { font-size: 13px; color: var(--t3); font-weight: 400; letter-spacing: 0; margin-left: 3px; }
+  #gymlog .phc { cursor: pointer; }
+  #gymlog .phc .pt { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 0; }
+  #gymlog .phc .pbar { height: 5px; border-radius: 3px; background: var(--line); margin: 14px 0 6px; overflow: hidden; position: relative; }
+  #gymlog .phc .pbar u { display: block; height: 100%; background: var(--grad); border-radius: 3px; }
+  #gymlog .phc .pends { display: flex; justify-content: space-between; font-size: 11px; color: var(--t3); }
+  #gymlog .phc .chev { position: absolute; right: 16px; top: 18px; }
+  #gymlog .phc > h3 { padding-right: 20px; }
+  #gymlog .tasks { list-style: none; margin: 4px 0 0; padding: 0; }
+  #gymlog .tasks li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: .5px solid var(--line); font-size: 13.5px; line-height: 1.45; }
+  #gymlog .tasks li:first-child { border-top: 0; }
+  #gymlog .tasks li small { display: block; font-size: 12px; color: var(--t3); margin-top: 2px; }
+  #gymlog .tick { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; padding: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--line2); color: var(--on); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  #gymlog .tick svg { width: 13px; height: 13px; opacity: 0; }
+  #gymlog .tick.on { background: var(--grad); box-shadow: none; } #gymlog .tick.on svg { opacity: 1; }
+  #gymlog .tasks li.on > div { color: var(--t3); }
+  #gymlog .inrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  #gymlog .inrow input { flex: 1; min-width: 0; padding: 11px 12px; font-size: 16px; }
+  #gymlog .inrow .u { font-size: 12px; color: var(--t3); margin-left: -4px; }
+  #gymlog .inrow button { flex: 0 0 auto; padding: 11px 16px; }
+  #gymlog .lnk { background: none !important; box-shadow: none !important; padding: 0 !important; color: var(--acc) !important; font-weight: 500 !important; font-size: 12.5px !important; border-radius: 0 !important; }
+  #gymlog .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #gymlog .opts button { background: var(--glass); color: var(--t2); box-shadow: none; border: .5px solid var(--edge); font-weight: 500; font-size: 13px; padding: 8px 13px; }
+  #gymlog .opts button.on { background: var(--grad); color: var(--on); border-color: transparent; font-weight: 700; }
+  #gymlog .opts.r5 button { flex: 1; padding: 8px 0; }
+  #gymlog .macro { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: center; }
+  #gymlog .macro .kring { position: relative; width: 92px; height: 92px; }
+  #gymlog .macro .kring b { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: 300; letter-spacing: -.02em; }
+  #gymlog .macro .kring b small { font-size: 10.5px; color: var(--t3); font-weight: 500; letter-spacing: .06em; }
+  #gymlog .mrow { display: grid; grid-template-columns: 58px 1fr 52px; gap: 8px; align-items: center; font-size: 12.5px; color: var(--t2); margin: 5px 0; }
+  #gymlog .mrow i { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; display: block; }
+  #gymlog .mrow i u { display: block; height: 100%; background: var(--grad); }
+  #gymlog .mrow b { text-align: right; color: var(--t1); font-weight: 500; }
+  #gymlog .hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #gymlog .hb { border-radius: 22px; padding: 14px 14px 12px; }
+  #gymlog .hb small { display: block; font-size: 10.5px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+  #gymlog .hb b { display: block; font-size: 22px; font-weight: 300; letter-spacing: -.02em; margin-top: 6px; }
+  #gymlog .hb b span { font-size: 12px; color: var(--t3); font-weight: 400; letter-spacing: 0; }
+  #gymlog .hb em { display: block; font-style: normal; font-size: 11.5px; color: var(--t2); margin-top: 3px; line-height: 1.35; }
+  #gymlog .hb .hbtn { display: flex; gap: 6px; margin-top: 10px; }
+  #gymlog .hb .hbtn button, #gymlog .hb .hbtn input { flex: 1; min-width: 0; padding: 8px 0; font-size: 12.5px; text-align: center; }
+  #gymlog .hb .hbtn input { padding: 7px 8px; font-size: 14px; }
+  #gymlog .hb.ok b { color: var(--acc); }
+  #gymlog .tlbar { display: flex; height: 26px; border-radius: 10px; overflow: hidden; margin: 8px 0 6px; position: relative; }
+  #gymlog .tlbar span { display: block; height: 100%; border-right: 1.5px solid rgba(var(--bg-rgb),.9); }
+  #gymlog .tlbar span:last-child { border-right: 0; }
+  #gymlog .tlbar .cut { background: rgba(var(--acc-rgb),.55); } #gymlog .tlbar .maint { background: rgba(var(--t-rgb),.16); } #gymlog .tlbar .lean { background: rgba(var(--acc-rgb),.28); }
+  #gymlog .tlbar .base { background: rgba(var(--t-rgb),.08); }
+  #gymlog .tlbar .now { position: absolute; top: -3px; bottom: -3px; width: 3px; border-radius: 2px; background: var(--t1); box-shadow: 0 0 10px rgba(255,255,255,.6); border: 0; }
+  #gymlog .tlleg { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--t3); }
+  #gymlog .phl { list-style: none; margin: 10px 0 0; padding: 0; }
+  #gymlog .phl li { display: grid; grid-template-columns: 10px 1fr; gap: 10px; padding: 10px 0; border-top: .5px solid var(--line); font-size: 13px; color: var(--t2); line-height: 1.45; }
+  #gymlog .phl li:first-child { border-top: 0; }
+  #gymlog .phl li i { width: 10px; height: 10px; border-radius: 3px; margin-top: 4px; }
+  #gymlog .phl li b { color: var(--t1); font-weight: 600; } #gymlog .phl li small { display: block; color: var(--t3); font-size: 11.5px; }
+  #gymlog .phl li.cur b { color: var(--acc); }
+  #gymlog .phl i.cut { background: rgba(var(--acc-rgb),.55); } #gymlog .phl i.maint { background: rgba(var(--t-rgb),.25); } #gymlog .phl i.lean { background: rgba(var(--acc-rgb),.28); } #gymlog .phl i.base { background: rgba(var(--t-rgb),.12); }
+  #gymlog .mst { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  #gymlog .mst th { text-align: left; font-weight: 500; color: var(--t3); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 0 0 8px; }
+  #gymlog .mst td { padding: 9px 0; border-top: .5px solid var(--line); color: var(--t2); }
+  #gymlog .mst td b { color: var(--t1); font-weight: 500; }
+  #gymlog .mst tr.cur td { color: var(--t1); } #gymlog .mst tr.cur td:first-child b { color: var(--acc); }
+  #gymlog .mst tr.past td { opacity: .55; }
+  #gymlog .kvs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-top: 4px; }
+  #gymlog .kvs div { font-size: 11px; color: var(--t3); }
+  #gymlog .kvs div b { display: block; font-size: 17px; font-weight: 400; color: var(--t1); margin-top: 2px; letter-spacing: -.01em; }
+  #gymlog .kvs div b small { font-size: 11px; color: var(--t3); }
+  #gymlog .status { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 3px 9px; background: rgba(var(--acc-rgb),.16); color: var(--acc); }
+  #gymlog .status.warn { background: rgba(255,138,112,.16); color: var(--bad); }
+  #gymlog .status.mute { background: var(--tile); color: var(--t2); }
+  #gymlog details.more { margin-top: 10px; }
+  #gymlog details.more summary { cursor: pointer; font-size: 12.5px; color: var(--acc); list-style: none; }
+  #gymlog details.more summary::-webkit-details-marker { display: none; }
+  #gymlog details.more div { font-size: 12.5px; color: var(--t2); line-height: 1.55; margin-top: 8px; }
+  /* setup wizard */
+  #gymlog .wz .wzs { font-size: 11px; color: var(--t3); letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+  #gymlog .wz .wzbar { height: 3px; border-radius: 2px; background: var(--line); margin: 8px 0 14px; overflow: hidden; }
+  #gymlog .wz .wzbar u { display: block; height: 100%; background: var(--grad); }
+  #gymlog .wz h2 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+  #gymlog .wz .why { font-size: 13px; color: var(--t2); line-height: 1.5; margin: 6px 0 4px; }
+  #gymlog .wz .q { margin-top: 18px; }
+  #gymlog .wz .q > label, #gymlog .wz .q > span { display: block; font-size: 13px; color: var(--t1); font-weight: 500; }
+  #gymlog .wz .q > small { display: block; font-size: 11.5px; color: var(--t3); margin-top: 2px; }
+  #gymlog .wz .q input[type=number], #gymlog .wz .q input[type=time], #gymlog .wz .q input[type=date], #gymlog .wz .q input[type=text], #gymlog .wz .q textarea { width: 100%; margin-top: 8px; padding: 11px 12px; font-size: 16px; box-sizing: border-box; }
+  #gymlog .wz .evl { margin-top: 8px; }
+  #gymlog .wz .ev { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: .5px solid var(--line); font-size: 13px; }
+  #gymlog .wz .ev:first-child { border-top: 0; }
+  #gymlog .wz .ev .m { flex: 1; } #gymlog .wz .ev .m small { display: block; color: var(--t3); font-size: 11.5px; }
+  #gymlog .wz .ev button { padding: 6px 11px; font-size: 12px; }
+  #gymlog .wz .evadd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  #gymlog .wz .evadd input, #gymlog .wz .evadd select { width: 100%; box-sizing: border-box; padding: 10px; font-size: 14px; margin: 0; }
+  #gymlog .wz .evadd .full { grid-column: 1 / -1; }
+  #gymlog .wz .nav2 { display: flex; gap: 8px; margin-top: 22px; position: sticky; bottom: 0; padding: 10px 0 4px; }
+  #gymlog .wz .nav2 button { flex: 1; height: 48px; }
+  #gymlog .sumt { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  #gymlog .sumt td { padding: 8px 0; border-top: .5px solid var(--line); color: var(--t2); } #gymlog .sumt td:last-child { text-align: right; color: var(--t1); font-weight: 500; }
   @media (prefers-reduced-motion: reduce) {
     #gymlog *, #gymlog *::before, #gymlog *::after { animation: none !important; transition: none !important; }
   }
@@ -1112,14 +1219,14 @@
 
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
+      <button class="nav-btn" id="nav-today" aria-label="Today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+      </button>
       <button class="nav-btn" id="nav-log" aria-label="Workout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>
       </button>
       <button class="nav-btn" id="nav-strength" aria-label="Progress">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
-      </button>
-      <button class="nav-btn" id="nav-edit" aria-label="Routine">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
       </button>
       <button class="nav-btn" id="nav-data" aria-label="Settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
@@ -1426,7 +1533,7 @@
   var entries = {};
   var routine = [];
   var activeDay = null;
-  var view = 'log';
+  var view = 'today';
   var openCards = {};
   var drafts = {};
 
@@ -2855,13 +2962,13 @@
   }
 
   // ---------- progress tab: overview, lifts, balance ----------
-  var progTab = 'overview';
+  var progTab = 'plan';
   var calMonth = null;     // 'YYYY-MM' shown in the overview calendar
   var liftSel = null;      // movement key shown in the lifts chart
 
   function progressHead() {
     return '<div class="vhead"><div><h1 class="ttl">Progress</h1></div></div>' +
-      '<div class="seg glass">' + [['overview', 'Overview'], ['lifts', 'Lifts'], ['balance', 'Balance'], ['body', 'Body']].map(function(t) {
+      '<div class="seg glass">' + [['plan', 'Plan'], ['overview', 'Training'], ['lifts', 'Lifts'], ['balance', 'Balance'], ['body', 'Body']].map(function(t) {
         return '<button class="' + (progTab === t[0] ? 'on' : '') + '" data-ptab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   }
@@ -2941,11 +3048,13 @@
     var root = document.getElementById('view');
     var mv = movements();
     var h = progressHead();
-    if (progTab === 'overview') h += overviewHtml();
+    if (progTab === 'plan') h += planHtml();
+    else if (progTab === 'overview') h += overviewHtml();
     else if (progTab === 'lifts') h += liftsHtml(mv);
     else if (progTab === 'body') h += bodyHtml();
     root.innerHTML = h + (progTab === 'balance' ? '<div id="balance-slot"></div>' : '');
     if (progTab === 'body') bindBody(root);
+    if (progTab === 'plan') bindPlan(root);
     root.querySelectorAll('[data-ptab]').forEach(function(b) {
       b.addEventListener('click', function() { progTab = b.getAttribute('data-ptab'); render(); });
     });
@@ -3223,15 +3332,16 @@
 
   // ---------- render ----------
   function render() {
+    document.getElementById('nav-today').classList.toggle('active', view === 'today');
     document.getElementById('nav-log').classList.toggle('active', view === 'log');
     document.getElementById('nav-strength').classList.toggle('active', view === 'strength');
-    document.getElementById('nav-edit').classList.toggle('active', view === 'edit');
-    document.getElementById('nav-data').classList.toggle('active', view === 'data');
+    document.getElementById('nav-data').classList.toggle('active', view === 'data' || view === 'edit');
     var app = document.getElementById('gymlog');
     app.setAttribute('data-view', view);
     app.classList.toggle('in-session', view === 'log' && inSession);
     document.documentElement.classList.toggle('is-session', view === 'log' && inSession);
-    if (view === 'log') renderLog();
+    if (view === 'today') renderToday();
+    else if (view === 'log') renderLog();
     else if (view === 'strength') renderProgress();
     else if (view === 'edit') renderEdit();
     else renderData();
@@ -4607,7 +4717,8 @@
     var plan = activePlan();
     if (!openDay || !routine.some(function(d) { return d.id === openDay; })) openDay = activeDay;
     var est = estimateRange(routine);
-    var h = '<div class="vhead"><div><div class="ov">Active routine</div><h1 class="ttl">' + esc(plan.name) + '</h1></div>' +
+    var h = '<button class="lnk" data-backset="1" style="margin:10px 6px 0;display:inline-flex;align-items:center;gap:4px;">' + CHEV_L + 'Settings</button>' +
+      '<div class="vhead" style="margin-top:4px;"><div><div class="ov">Active routine</div><h1 class="ttl">' + esc(plan.name) + '</h1></div>' +
       '<button class="pillg" data-plans="1">Change</button></div>' +
       '<p style="margin:10px 6px 18px;font-size:13px;color:var(--t2);">' + routine.length + (routine.length === 1 ? ' day · ' : ' days · ') + restText(plan) + (est ? ' · ' + est + ' min' : '') + '</p>';
     routine.forEach(function(d) {
@@ -4643,6 +4754,7 @@
       el.addEventListener('click', function() { openExEditor(day.id, parseInt(el.getAttribute('data-exed'), 10)); });
     });
     root.querySelectorAll('[data-plans]').forEach(function(el) { el.addEventListener('click', openPlansSheet); });
+    root.querySelectorAll('[data-backset]').forEach(function(el) { el.addEventListener('click', function() { view = 'data'; render(); window.scrollTo(0, 0); }); });
     var q = function(sel) { return root.querySelector(sel); };
     if (q('[data-addex]')) q('[data-addex]').addEventListener('click', function() {
       var name = prompt('New exercise name:');
@@ -4881,6 +4993,8 @@
       entries: entries,
       prepost: prepost,
       body: body,
+      // the 6-month plan: setup answers, daily log (weight, steps, sleep…), dates, adjustments
+      goal: goal,
       // weekly summaries, newest first, so the synced file can be read without re-deriving them
       reports: [0, 1, 2, 3, 4, 5].map(function(i) { return weekReport(addDays(mondayOf(todayStr()), -7 * i)); })
     };
@@ -4907,6 +5021,7 @@
   var MEASURES = [
     ['weight', 'Bodyweight', 'kg', 'Morning, after the bathroom, before eating'],
     ['waist', 'Waist', 'cm', 'At the navel, relaxed, after breathing out'],
+    ['neck', 'Neck', 'cm', 'Just below the Adam\'s apple, tape level'],
     ['shoulders', 'Shoulders', 'cm', 'All the way round, widest point of the delts'],
     ['chest', 'Chest', 'cm', 'At nipple height, arms down'],
     ['arm', 'Arm', 'cm', 'Flexed, widest point of the biceps'],
@@ -4915,10 +5030,18 @@
   var bodyMetric = 'weight', photoPose = 'front', photoBefore = null;
   function sortedMeasures() { return body.measures.slice().sort(function(a, b) { return a.date.localeCompare(b.date); }); }
   function measureSeries(f) {
-    return sortedMeasures().map(function(m) {
+    var s = sortedMeasures().map(function(m) {
       var v = f === 'ratio' ? (m.shoulders && m.waist ? Math.round(m.shoulders / m.waist * 100) / 100 : null) : m[f];
       return v ? { date: m.date, v: v } : null;
     }).filter(Boolean);
+    // morning weigh-ins from Today count as bodyweight too (they win on the same day)
+    if (f === 'weight' && typeof goal !== 'undefined' && goal && goal.days) {
+      var by = {};
+      s.forEach(function(p) { by[p.date] = p.v; });
+      Object.keys(goal.days).forEach(function(d) { if (goal.days[d].w > 0) by[d] = goal.days[d].w; });
+      s = Object.keys(by).sort().map(function(d) { return { date: d, v: by[d] }; });
+    }
+    return s;
   }
   function latestOn(f, date) {
     var s = measureSeries(f).filter(function(p) { return !date || p.date <= date; });
@@ -5203,7 +5326,7 @@
     });
   }
   // very large photos are re-encoded (long side 2000 px) so they stay small enough for the GitHub API
-  function shrinkImage(file) {
+  function shrinkReport(file) {
     if (file.size <= 3000000 || !window.createImageBitmap) return Promise.resolve(file);
     return createImageBitmap(file).then(function(bmp) {
       var k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
@@ -5220,7 +5343,7 @@
     var date = todayStr();
     reportBusy = true;
     render();
-    shrinkImage(file).then(function(img) {
+    shrinkReport(file).then(function(img) {
       var ext = img.type === 'image/png' ? 'png' : img.type === 'image/webp' ? 'webp' : 'jpg';
       var path = 'reports/' + date + '-' + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + '.' + ext;
       return fileB64(img).then(function(b64) {
@@ -5464,8 +5587,19 @@
     var backupTxt = bd == null ? 'Never exported' : bd === 0 ? 'Last export today' : 'Last export ' + bd + (bd === 1 ? ' day' : ' days') + ' ago';
     var tile = function(k) { return '<div class="tile">' + IC_S[k] + '</div>'; };
     var h = '<div class="vhead"><div><h1 class="ttl">Settings</h1></div></div>' +
+      '<div class="grp">Plan · ' + gTarget().w + ' kg · ' + gTarget().bf + '%</div>' +
+      '<div class="glist glass">' +
+        '<div class="srow tap" id="set-setup">' + tile('leaf') + '<div class="m">Plan setup<small>' + (setupDone() ? 'Your answers — change any of them' : 'Not finished') + '</small></div>' + CHEV_R + '</div>' +
+        '<div class="srow">' + tile('cycle') + '<div class="m">Route to the goal<small>Auto = decided ' + fmtDay(routeDecideDate()) + ' from your numbers</small></div></div>' +
+        '<div class="sbody"><div class="opts" style="margin-top:0;">' + [['auto', 'Auto'], ['original', '9% by spring'], ['balanced', '12%, then build']].map(function(o) {
+          return '<button class="' + ((goal.route || 'auto') === o[0] ? 'on' : '') + '" data-route="' + o[0] + '">' + o[1] + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="srow">' + tile('drop') + '<div class="m">DEXA results<small>' + (goal.dexa.length ? goal.dexa.map(function(x) { return fmtDate(x.date) + ': ' + x.bf + '%'; }).join(' · ') : 'Overrides the scale and tape for 8 weeks') + '</small></div></div>' +
+        '<div class="sbody"><div class="inrow" style="margin-top:0;"><input type="date" id="dx-date" value="' + todayStr() + '" style="flex:1.3;"><input type="number" inputmode="decimal" step="0.1" id="dx-bf" placeholder="fat %"><button class="ghost" id="dx-add">Add</button></div></div>' +
+      '</div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
       '<div class="glist glass">' +
+        '<div class="srow tap" id="set-routine">' + tile('cycle') + '<div class="m">Routine<small>' + routine.length + ' days · exercises, alternatives, supersets</small></div>' + CHEV_R + '</div>' +
         '<div class="srow">' + tile('cycle') + '<div class="m">Training cycle<small>' + (info ? esc(info.text) : 'Not set') + '</small></div></div>' +
         '<div class="sbody"><div style="display:grid;grid-template-columns:1.6fr 1fr;gap:8px;">' +
           '<label class="fld" style="margin:0;">Start<input type="date" id="cycle-start" value="' + (cyc.start || '') + '" style="margin-top:4px;"></label>' +
@@ -5517,6 +5651,23 @@
     }
     document.getElementById('cycle-start').addEventListener('change', saveCycle);
     document.getElementById('cycle-weeks').addEventListener('change', saveCycle);
+    document.getElementById('set-setup').addEventListener('click', function() { openSetup(0); });
+    document.getElementById('set-routine').addEventListener('click', function() { view = 'edit'; render(); window.scrollTo(0, 0); });
+    root.querySelectorAll('[data-route]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var r = b.getAttribute('data-route');
+        if (r === 'auto') delete goal.route; else goal.route = r;
+        saveGoal();
+        renderData();
+      });
+    });
+    document.getElementById('dx-add').addEventListener('click', function() {
+      var d = document.getElementById('dx-date').value, bf = parseFloat(String(document.getElementById('dx-bf').value).replace(',', '.'));
+      if (!d || !(bf >= 3 && bf <= 50)) { alert('Enter the date and the body-fat % from the DEXA report.'); return; }
+      goal.dexa = goal.dexa.filter(function(x) { return x.date !== d; }).concat([{ date: d, bf: round1(bf) }]);
+      saveGoal();
+      renderData();
+    });
     root.querySelectorAll('[data-rd]').forEach(function(b) {
       b.addEventListener('click', function() {
         var d = parseInt(b.getAttribute('data-rd'), 10), cur = restDaysOf(plan).slice(), at = cur.indexOf(d);
@@ -5678,9 +5829,892 @@
     } else {
       activeDay = pickStartDay();
     }
+    if (data && data.goal && typeof data.goal === 'object' && !Array.isArray(data.goal)) { goal = data.goal; normGoal(); saveGoal(); }
     alert('Import complete.');
-    view = 'log';
+    view = 'today';
     render();
+  }
+
+  // ======================= v59 · GOAL PLAN =======================
+  // Gianluca's 6-month plan (Dec 2026 – Jun 2027): 75 kg at ≤9% body fat. The app turns the setup answers,
+  // the daily log and the plan phases into exact targets for every day. Stored as `goal`, synced in data.json.
+  // goal = { profile: {...setup answers}, start, targetW, targetBf, route, events: [{ id, date, to, kind, label, big }],
+  //          days: { 'YYYY-MM-DD': { w, bf, sl, st, wa, cr, en, hu, eat, kc, sick } }, ready: {}, dexa: [], adjust: [], checkins: [] }
+  var GOAL_KEY = 'gymlog-goal-v1';
+  var goal = readJSON(GOAL_KEY, {});
+  function normGoal() {
+    if (!goal || typeof goal !== 'object' || Array.isArray(goal)) goal = {};
+    if (!goal.profile || typeof goal.profile !== 'object') goal.profile = {};
+    if (!goal.days || typeof goal.days !== 'object' || Array.isArray(goal.days)) goal.days = {};
+    ['events', 'dexa', 'adjust', 'checkins'].forEach(function(k) { if (!Array.isArray(goal[k])) goal[k] = []; });
+    if (!goal.ready || typeof goal.ready !== 'object') goal.ready = {};
+  }
+  normGoal();
+  function saveGoal() {
+    try { localStorage.setItem(GOAL_KEY, JSON.stringify(goal)); } catch (e) {}
+    markDirty();
+  }
+  var G_START = '2026-12-14', G_WEEKS = 26;
+  function gp() { return goal.profile; }
+  function gStart() { return goal.start || G_START; }
+  function gEnd() { return addDays(gStart(), G_WEEKS * 7 - 1); }
+  function gTarget() { return { w: goal.targetW || 75, bf: goal.targetBf || 9 }; }
+  function dayDiff(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+  function dayIdx(d) { return dayDiff(gStart(), d); }
+  function weekNo(d) { return Math.floor(dayIdx(d) / 7) + 1; }
+  function gGet(d) { return goal.days[d] || {}; }
+  function gSet(d, k, v) {
+    var x = goal.days[d] || (goal.days[d] = {});
+    if (v === null || v === undefined || v === '') delete x[k]; else x[k] = v;
+    if (!Object.keys(x).length) delete goal.days[d];
+    saveGoal();
+  }
+  function gAge() { return new Date().getFullYear() - (gp().born || 1997); }
+  function setupDone() { return !!gp().done; }
+  function longDate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function fmtDay(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function r5(n) { return Math.round(n / 5) * 5; }
+  function r500(n) { return Math.round(n / 500) * 500; }
+  function fmtK(n) { return Math.round(n).toLocaleString('en-GB'); }
+  // the route to the goal, decided at the week-5 checkpoint (17 Jan): 'original' = 9% by spring,
+  // 'balanced' = ~12% then build. Chosen in Settings, or automatically once the checkpoint has passed:
+  // estimated body fat on that day ≤15.5% → original. Until then 'auto' plans like the original.
+  var routeMemo = null;
+  function gRoute() {
+    if (goal.route) return goal.route;
+    var dd = routeDecideDate();
+    if (todayStr() < dd) return 'auto';
+    var key = dd + '|' + Object.keys(goal.days).length + '|' + body.measures.length + '|' + goal.dexa.length;
+    if (!routeMemo || routeMemo.key !== key) {
+      var e = bfEstimate(dd).v;
+      if (e == null) e = gp().bfGuess || 17;
+      routeMemo = { key: key, r: e <= 15.5 ? 'original' : 'balanced', bf: e };
+    }
+    return routeMemo.r;
+  }
+  function routeDecideDate() { return addDays(gStart(), 34); }
+
+  // ---------- phases ----------
+  // day offsets from the start (Mon 14 Dec): baseline week before it, two 8-week fat-loss blocks with a
+  // maintenance week after each, then the final 8 weeks (cut to 9%, or a slow build at ~12%)
+  function phases() {
+    var bal = gRoute() === 'balanced';
+    return [
+      { id: 'pre', from: -9999, to: -8, kind: 'maint', name: 'Before the plan' },
+      { id: 'base', from: -7, to: -1, kind: 'base', name: 'Baseline week' },
+      { id: 'cut1', from: 0, to: 55, kind: 'cut', rate: 0.6, name: 'Fat loss · block 1' },
+      { id: 'brk1', from: 56, to: 62, kind: 'maint', name: 'Diet break' },
+      { id: 'cut2', from: 63, to: 118, kind: 'cut', rate: 0.5, name: 'Fat loss · block 2' },
+      { id: 'brk2', from: 119, to: 125, kind: 'maint', name: 'Diet break' },
+      bal ? { id: 'build', from: 126, to: 181, kind: 'lean', name: 'Lean build' }
+          : { id: 'cut3', from: 126, to: 181, kind: 'cut', rate: 0.45, name: 'Final cut' },
+      { id: 'after', from: 182, to: 99999, kind: 'maint', name: 'After the plan' }
+    ];
+  }
+  function phaseOn(d) { var i = dayIdx(d); return phases().find(function(p) { return i >= p.from && i <= p.to; }); }
+  function phaseStart(p) { return addDays(gStart(), p.from); }
+  function phaseEnd(p) { return addDays(gStart(), p.to); }
+  // slower as you get leaner: muscle is kept better that way
+  function cutRate(p, bf) {
+    var r = p.rate || 0.5;
+    if (bf != null && bf < 13) r = Math.min(r, 0.5);
+    if (bf != null && bf < 11) r = Math.min(r, 0.4);
+    return r;
+  }
+  function cutFloor() { return gRoute() === 'balanced' ? 12 : gTarget().bf; }
+
+  // ---------- weight trend ----------
+  // weigh-ins of sick days are left out: water swings say nothing about fat
+  function rawWeights(upTo) {
+    return Object.keys(goal.days).sort().filter(function(d) {
+      var x = goal.days[d];
+      return x.w > 0 && !x.sick && (!upTo || d <= upTo);
+    }).map(function(d) { return { date: d, v: goal.days[d].w }; });
+  }
+  // smoothed trend: each weigh-in moves it 15% of the way (one heavy salty dinner barely shows)
+  function trendSeries(upTo) {
+    upTo = upTo || todayStr();
+    var raw = rawWeights(upTo);
+    if (!raw.length) return [];
+    var by = {};
+    raw.forEach(function(p) { by[p.date] = p.v; });
+    var t = avg(raw.slice(0, 3).map(function(p) { return p.v; })), out = [], d = raw[0].date;
+    while (d <= upTo) {
+      if (by[d] != null) t += 0.15 * (by[d] - t);
+      out.push({ date: d, v: t, raw: by[d] != null ? by[d] : null });
+      d = addDays(d, 1);
+    }
+    return out;
+  }
+  function trendAt(d) {
+    var s = trendSeries(d);
+    if (s.length) return s[s.length - 1].v;
+    var m = latestOn('weight', d);
+    return m ? m.v : null;
+  }
+  function curWeight(d) { return trendAt(d || todayStr()) || 79; }
+  // kg per week from the weigh-ins of the last `days` days (least squares); null with fewer than 5
+  function slopeKgWeek(days, upTo) {
+    upTo = upTo || todayStr();
+    var from = addDays(upTo, -days + 1);
+    var pts = rawWeights(upTo).filter(function(p) { return p.date >= from; });
+    if (pts.length < 5) return null;
+    var xs = pts.map(function(p) { return dayDiff(from, p.date); }), ys = pts.map(function(p) { return p.v; });
+    var mx = avg(xs), my = avg(ys), num = 0, den = 0;
+    for (var i = 0; i < xs.length; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx); }
+    return den ? num / den * 7 : null;
+  }
+  function weekAvgW(mon) {
+    var v = rawWeights(addDays(mon, 6)).filter(function(p) { return p.date >= mon; }).map(function(p) { return p.v; });
+    return v.length ? avg(v) : null;
+  }
+  // baseline: the average morning weight of the baseline week (needs 3+ weigh-ins)
+  function baselineWeight() {
+    var from = addDays(gStart(), -7), to = addDays(gStart(), -1);
+    var v = rawWeights(to).filter(function(p) { return p.date >= from; }).map(function(p) { return p.v; });
+    return v.length >= 3 ? avg(v) : null;
+  }
+
+  // ---------- body fat ----------
+  // US Navy formula for men (cm): waist at the navel, neck below the Adam's apple
+  function navyBf(waist, neck, h) {
+    if (!(waist > 0 && neck > 0 && waist > neck)) return null;
+    return 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
+  }
+  // best estimate on a date: a DEXA in the last 8 weeks wins; otherwise the average of the scale
+  // (mean of up to 7 morning readings in the last 14 days) and the Navy formula (last waist + neck)
+  function bfEstimate(d) {
+    d = d || todayStr();
+    var dx = goal.dexa.filter(function(x) { return x.date <= d; }).sort(function(a, b) { return a.date.localeCompare(b.date); }).pop();
+    if (dx && dayDiff(dx.date, d) <= 56) return { v: dx.bf, src: 'DEXA', scale: null, navy: null };
+    var from = addDays(d, -13);
+    var sc = Object.keys(goal.days).filter(function(k) { return k >= from && k <= d && goal.days[k].bf > 0 && !goal.days[k].sick; })
+      .sort().slice(-7).map(function(k) { return goal.days[k].bf; });
+    var scale = sc.length ? avg(sc) : null;
+    var wa = latestOn('waist', d), ne = latestOn('neck', d), navy = null;
+    if (wa && ne && dayDiff(wa.date, d) <= 28 && dayDiff(ne.date, d) <= 60) navy = navyBf(wa.v, ne.v, gp().height || 180);
+    var parts = [scale, navy].filter(function(x) { return x != null; });
+    return { v: parts.length ? avg(parts) : null, src: parts.length === 2 ? 'scale + tape' : scale != null ? 'scale' : navy != null ? 'tape (Navy)' : '', scale: scale, navy: navy };
+  }
+
+  // ---------- energy ----------
+  function bmrOf(w, bf) {
+    var p = gp(), h = p.height || 180;
+    var mif = 10 * w + 6.25 * h - 5 * gAge() + (p.sex === 'f' ? -161 : 5);
+    if (bf > 0) return (mif + 370 + 21.6 * w * (1 - bf / 100)) / 2;   // Mifflin and Katch-McArdle averaged
+    return mif;
+  }
+  var JOB = { desk: 1.15, mixed: 1.25, feet: 1.35, physical: 1.5 };
+  function trainDaysPerWeek() { return Math.max(0, 7 - restDaysOf(activePlan()).length); }
+  // steps: the setup answer, or the average logged in the baseline week (3+ days)
+  function baseSteps() {
+    var from = addDays(gStart(), -7), to = addDays(gStart(), -1);
+    var v = Object.keys(goal.days).filter(function(d) { return d >= from && d <= to && goal.days[d].st > 0; }).map(function(d) { return goal.days[d].st; });
+    if (v.length >= 3) return avg(v);
+    return gp().steps || 6000;
+  }
+  function stepsAdj(d) { return goal.adjust.filter(function(a) { return a.from <= d && a.steps; }).reduce(function(s, a) { return s + a.steps; }, 0); }
+  function stepsTarget(d, trainDay) {
+    var t = Math.min(11000, Math.max(8000, r500(baseSteps() + 2000))) + stepsAdj(d);
+    return Math.min(12500, trainDay ? t : t + 2000);
+  }
+  function avgStepsTarget(d) { var n = trainDaysPerWeek(); return (n * stepsTarget(d, true) + (7 - n) * stepsTarget(d, false)) / 7; }
+  // steps that count for maintenance: what was actually logged in the last 14 days (5+ days), else the target
+  function stepsForTdee(d) {
+    var from = addDays(d, -13), v = [];
+    for (var k = from; k <= d; k = addDays(k, 1)) { var s = gGet(k).st; if (s > 0) v.push(s); }
+    return v.length >= 5 ? avg(v) : avgStepsTarget(d);
+  }
+  // maintenance from the model: BMR × job factor (includes digesting food), plus steps and training
+  function tdeeModel(w, bf, steps) {
+    var jf = JOB[gp().job] || 1.15;
+    return bmrOf(w, bf) * jf + steps * 0.0005 * w + trainDaysPerWeek() * 280 / 7;
+  }
+  // what was eaten, as best known: the day's target when on plan, more when not
+  function intakeOn(d) {
+    var x = gGet(d);
+    if (x.sick || !x.eat) return null;
+    if (x.kc > 0) return x.kc;
+    var k = dayTargets(d, true).kcal;
+    return x.eat === 'plan' ? k : x.eat === 'over' ? k + 300 : k + 800;
+  }
+  // measured maintenance: average intake minus what the trend says was stored or burned (7,700 kcal per kg);
+  // needs 10+ days of intake and a weight slope over the last 21 days
+  function tdeeObserved(d) {
+    var from = addDays(d, -20), ins = [];
+    for (var k = from; k <= d; k = addDays(k, 1)) { var v = intakeOn(k); if (v) ins.push(v); }
+    var sl = slopeKgWeek(21, d);
+    if (ins.length < 10 || sl == null) return null;
+    return { v: avg(ins) - sl / 7 * 7700, n: ins.length };
+  }
+  function tdeeNow(d) {
+    d = d || todayStr();
+    var w = curWeight(d), bf = bfEstimate(d).v;
+    var model = tdeeModel(w, bf, stepsForTdee(d));
+    var obs = dayIdx(d) >= 14 ? tdeeObserved(addDays(d, -1)) : null;
+    if (!obs) return { v: model, model: model, obs: null };
+    var a = Math.min(0.8, obs.n / 28);
+    return { v: (1 - a) * model + a * obs.v, model: model, obs: obs.v };
+  }
+  function kcalAdj(d) { return goal.adjust.filter(function(a) { return a.from <= d && a.kcal; }).reduce(function(s, a) { return s + a.kcal; }, 0); }
+
+  // ---------- events ----------
+  function eventsOn(d) { return goal.events.filter(function(e) { return e.date <= d && (e.to || e.date) >= d; }); }
+  function bigEventOn(d) { return eventsOn(d).find(function(e) { return e.big; }) || null; }
+  function isTrainDay(d) {
+    if (Object.keys(entries).some(function(k) { return loggedOn(k, d); })) return true;
+    return restDaysOf(activePlan()).indexOf(new Date(d + 'T00:00:00').getDay()) < 0;
+  }
+
+  // ---------- the day's numbers ----------
+  // cut days: maintenance minus the weekly rate; training days +100 kcal (as carbs), rest days −130, so the
+  // week averages out. A big meal (event) is a flex day at maintenance +400; half of what it costs is
+  // taken back from the other days of that week (max 150 kcal each). Sick days: maintenance, no deficit.
+  function dayTargets(d, light) {
+    var ph = phaseOn(d), x = gGet(d), w = curWeight(d), est = bfEstimate(d), bf = est.v;
+    var tdee = light ? tdeeModel(w, bf, stepsForTdee(d)) : tdeeNow(d).v;
+    var train = isTrainDay(d), ev = bigEventOn(d), kind = ph.kind, rate = 0, kcal;
+    // target body fat reached (with half a point of margin): hold at maintenance; in the final phase of the
+    // 9% route, build slowly toward the target weight instead
+    if (kind === 'cut' && bf != null && bf <= cutFloor() + 0.5) kind = ph.id === 'cut3' ? 'lean' : 'hold';
+    if (kind === 'cut') { rate = cutRate(ph, bf); kcal = tdee - rate / 100 * w * 7700 / 7 + kcalAdj(d); }
+    else if (kind === 'lean') kcal = tdee + 150 + kcalAdj(d);
+    else kcal = tdee;
+    var cutDay = kcal;
+    var trip = eventsOn(d).some(function(e) { return e.kind === 'trip'; });
+    if (x.sick) kcal = tdee;
+    else if (ev) kcal = tdee + 400;
+    else if (trip) kcal = tdee;
+    else if (kind === 'cut' || kind === 'lean') {
+      kcal += train ? 100 : -130;
+      var mon = mondayOf(d), cost = 0, others = 0;
+      for (var i = 0; i < 7; i++) { var dd = addDays(mon, i); if (bigEventOn(dd)) cost += tdee + 400 - cutDay; else others++; }
+      if (cost > 0 && others) kcal -= Math.min(150, cost / 2 / others);
+    }
+    kcal = Math.round(Math.max(kcal, bmrOf(w, bf) * 1.1) / 25) * 25;
+    var p = r5(2.0 * w);
+    var f = r5(Math.min(Math.max(0.27 * kcal / 9, 0.6 * w), 1.0 * w));
+    var c = Math.max(60, r5((kcal - p * 4 - f * 9) / 4));
+    return {
+      date: d, phase: ph, kind: kind, rate: rate, kcal: kcal, p: p, f: f, c: c, tdee: tdee, w: w, bf: bf,
+      train: train, event: ev, trip: trip, sick: !!x.sick, steps: stepsTarget(d, train),
+      water: Math.round((0.035 * w + (train ? 0.5 : 0)) * 4) / 4
+    };
+  }
+
+  // ---------- projection and milestones ----------
+  // from the baseline weight (or today's), assuming lean mass is kept: each cut week takes the phase's
+  // rate off, the build adds 0.1 kg a week, a maintenance week holds
+  function startBf() { var e = bfEstimate(gStart()); return e.v != null ? e.v : (gp().bfGuess || 16.5); }
+  function projection() {
+    var w0 = baselineWeight() || trendAt(addDays(gStart(), -1)) || curWeight(), bf0 = startBf();
+    var lean = w0 * (1 - bf0 / 100), w = w0, out = [{ wk: 0, date: addDays(gStart(), -1), w: w0, bf: bf0 }];
+    for (var wk = 1; wk <= G_WEEKS; wk++) {
+      var p = phaseOn(addDays(gStart(), (wk - 1) * 7)), bf = (1 - lean / w) * 100;
+      var kind = p.kind === 'cut' && bf <= cutFloor() + 0.5 ? (p.id === 'cut3' ? 'lean' : 'hold') : p.kind;
+      if (kind === 'cut') w -= w * cutRate(p, bf) / 100;
+      else if (kind === 'lean') { w += 0.1; lean += 0.06; }
+      out.push({ wk: wk, date: addDays(gStart(), wk * 7 - 1), w: w, bf: (1 - lean / w) * 100 });
+    }
+    return out;
+  }
+  function projectedAt(d) {
+    var pr = projection(), i = dayIdx(d) / 7;
+    if (i <= 0) return pr[0].w;
+    if (i >= G_WEEKS) return pr[G_WEEKS].w;
+    var a = pr[Math.floor(i)], b = pr[Math.ceil(i)];
+    return a.w + (b.w - a.w) * (i - Math.floor(i));
+  }
+  function trackStatus(d) {
+    d = d || todayStr();
+    var raw = rawWeights(d);
+    if (dayIdx(d) < 7 || raw.length < 5 || dayDiff(raw[raw.length - 1].date, d) > 7) return null;
+    var diff = curWeight(d) - projectedAt(d);
+    return { diff: diff, cls: Math.abs(diff) <= 0.6 ? 'ok' : diff < 0 ? 'ahead' : 'behind' };
+  }
+  var MILESTONE_WEEKS = [4, 8, 13, 17, 21, 26];
+
+  // ---------- knowledge: one tip a day, matched to the phase ----------
+  var TIPS = [
+    ['all', 'Trust the trend, not the scale', 'Morning weight swings 0.5–1.5 kg with water, salt, carbs and the bathroom. The app smooths it out: only the trend line counts.'],
+    ['all', 'Protein first', 'Build each meal around a palm-sized protein portion (30–45 g). It keeps hunger down and keeps the muscle on.'],
+    ['cut', 'Hungry? Add volume', 'Vegetables, soups, fruit, potatoes and lean protein fill you up for few calories. Aim for 400–600 g of vegetables a day.'],
+    ['all', 'Sleep is part of the plan', 'On under 6 hours a deficit takes more muscle and less fat. Aim for 7½–8 hours, with the same bedtime every day.'],
+    ['cut', 'In the gym: keep, don\'t chase', 'While losing fat the win is holding your weights. Leave 1–2 reps in reserve on the big lifts and trust the coach.'],
+    ['all', 'Steps are the quiet lever', '2,000 extra steps burn about 80–100 kcal. Over six months that is about 2 kg of fat, without feeling it.'],
+    ['cut', 'Off plan? Just carry on', 'One big meal adds maybe 0.1–0.2 kg of fat. The 1–2 kg the scale shows the next day is water and food, gone in 2–3 days. Next meal: back on plan, no compensating.'],
+    ['all', 'Alcohol', '7 kcal per gram, and fat burning pauses while the body clears it. Plan it: 1–2 drinks, with a meal, counted in the day.'],
+    ['all', 'The weigh-in routine', 'Every morning: after the bathroom, before eating or drinking, without clothes, same scale, same spot. That is what makes the numbers comparable.'],
+    ['maint', 'Why a diet break', 'A week at maintenance lets hunger, energy and training recover. The scale goes up 0.5–1 kg of food and water, not fat — it comes off in days.'],
+    ['all', 'Creatine', '5 g a day, any time, every day. The first 1–2 kg it adds on the scale is water inside the muscle, not fat.'],
+    ['cut', 'Late-evening hunger', 'Keep about 30% of the day\'s calories for dinner, and if needed a protein snack later (Greek yogurt, cottage cheese).'],
+    ['all', 'Water', 'Drink 2.5–3 litres a day, more on training days. Thirst often feels like hunger.'],
+    ['cut', 'Eating out', 'Pick a protein, add vegetables, then choose one of: bread, pasta/rice/pizza, dessert, wine. Not all four.'],
+    ['all', 'Fibre', '30 g or more a day from vegetables, fruit, legumes and whole grains: fuller for longer, steadier energy.'],
+    ['base', 'Baseline week', 'Eat as you normally do and weigh in every morning. This week shows the app your real starting point.'],
+    ['all', 'Bad day?', 'Missed the gym, ate too much, slept badly: none of it matters on its own. What matters is the next day being a normal one.'],
+    ['cut', 'Weekends', 'Most diets fail on Saturday and Sunday. Keep the same meal times and the same breakfast; move, don\'t snack.']
+  ];
+  function tipFor(d, kind) {
+    var k = kind === 'hold' ? 'maint' : kind === 'lean' ? 'all' : kind;
+    var list = TIPS.filter(function(t) { return t[0] === 'all' || t[0] === k; });
+    return list[((dayIdx(d) % list.length) + list.length) % list.length];
+  }
+
+  // ---------- setup: everything the plan needs to know, asked once ----------
+  var HOLIDAYS = [
+    ['2026-12-24', 'Christmas Eve dinner'], ['2026-12-25', 'Christmas lunch'], ['2026-12-26', 'Santo Stefano'],
+    ['2026-12-31', 'New Year\'s Eve'], ['2027-01-01', 'New Year\'s Day'], ['2027-01-06', 'Epiphany'],
+    ['2027-02-14', 'Valentine\'s Day'], ['2027-03-28', 'Easter Sunday'], ['2027-03-29', 'Easter Monday'],
+    ['2027-04-25', 'Liberation Day'], ['2027-05-01', 'Labour Day'], ['2027-06-02', 'Republic Day']
+  ];
+  var EV_KINDS = [['meal', 'Big meal'], ['party', 'Party / drinks'], ['trip', 'Trip / holiday'], ['other', 'Other']];
+  var SETUP = [
+    { t: 'About you', why: 'Your energy needs are worked out from these.', f: [
+      { k: 'sex', type: 'chips', label: 'Sex', opts: [['m', 'Male'], ['f', 'Female']], def: 'm' },
+      { k: 'born', type: 'number', label: 'Year of birth', def: 1997, min: 1940, max: 2012 },
+      { k: 'height', type: 'number', label: 'Height', unit: 'cm', def: 180, min: 140, max: 220 },
+      { k: 'bfGuess', type: 'number', label: 'Your body-fat guess', unit: '%', hint: 'Used only until the scale and the tape give a better number', def: 17, min: 5, max: 40, step: 0.5 }
+    ] },
+    { t: 'Your goal', why: 'Six months, in phases. Whether 9% is reached by spring or later is decided on 17 January from your real numbers.', f: [
+      { k: 'g.targetW', type: 'number', label: 'Target weight', unit: 'kg', def: 75, min: 45, max: 130, step: 0.5 },
+      { k: 'g.targetBf', type: 'number', label: 'Target body fat', unit: '%', def: 9, min: 5, max: 30, step: 0.5 },
+      { k: 'g.start', type: 'date', label: 'Plan start (a Monday)', hint: 'The 7 days before it are the baseline week', def: G_START }
+    ] },
+    { t: 'Your days', why: 'How much you move outside the gym is the biggest unknown in your energy needs.', f: [
+      { k: 'job', type: 'chips', label: 'Work', opts: [['desk', 'Desk'], ['mixed', 'Mixed'], ['feet', 'On my feet'], ['physical', 'Physical']], def: 'desk' },
+      { k: 'commute', type: 'chips', label: 'Getting to work', opts: [['car', 'Car'], ['transit', 'Public transport'], ['walk', 'Walk or bike'], ['remote', 'From home']], def: 'car' },
+      { k: 'steps', type: 'number', label: 'Average steps a day', hint: 'Phone → Health or Google Fit → steps → last 30 days', def: 6000, min: 500, max: 30000, step: 100 },
+      { k: 'wake', type: 'time', label: 'Wake-up time on workdays', def: '07:00' },
+      { k: 'trainAt', type: 'time', label: 'Usual training time', def: '18:00' }
+    ] },
+    { t: 'Sleep', why: 'Sleep decides how much of the weight you lose is fat rather than muscle.', f: [
+      { k: 'sleep', type: 'chips', label: 'Hours on a normal night', opts: [[6, '6 or less'], [6.5, '6½'], [7, '7'], [7.5, '7½'], [8, '8'], [8.5, '8½+']], def: 7 },
+      { k: 'sleepQ', type: 'chips', label: 'Quality', opts: [['good', 'Good'], ['ok', 'OK'], ['poor', 'Poor']], def: 'ok' }
+    ] },
+    { t: 'Eating', why: 'Your meals are planned around your real days.', f: [
+      { k: 'lunch', type: 'chips', label: 'Lunch on workdays', opts: [['canteen', 'Canteen'], ['packed', 'Packed from home'], ['home', 'At home'], ['out', 'Restaurant / bar']], def: 'canteen' },
+      { k: 'cook', type: 'chips', label: 'Cooking', opts: [['enjoy', 'I enjoy it'], ['basic', 'Basic and quick'], ['min', 'As little as possible']], def: 'basic' },
+      { k: 'breakfast', type: 'chips', label: 'Breakfast', opts: [['sweet', 'Sweet'], ['savory', 'Savoury'], ['coffee', 'Just coffee'], ['none', 'I skip it']], def: 'sweet' },
+      { k: 'meals', type: 'chips', label: 'Meals a day', opts: [[3, '3'], [4, '4'], [5, '5']], def: 4 },
+      { k: 'kscale', type: 'chips', label: 'Kitchen scale', hint: 'Exact portions need one (about €10)', opts: [['have', 'I have one'], ['buy', 'I\'ll buy one'], ['no', 'No']], def: 'buy' }
+    ] },
+    { t: 'Foods', why: 'Nothing you avoid will show up in your meals.', f: [
+      { k: 'avoid', type: 'multi', label: 'Foods you don\'t eat', opts: ['Fish', 'Seafood', 'Pork', 'Red meat', 'Eggs', 'Dairy', 'Lactose', 'Gluten', 'Legumes', 'Nuts', 'Soy', 'Mushrooms', 'Spicy food'].map(function(x) { return [x, x]; }) },
+      { k: 'likes', type: 'text', label: 'Foods you love', hint: 'They\'ll come up as often as the numbers allow', def: '' }
+    ] },
+    { t: 'Drinks and eating out', why: 'These are planned in, not forbidden: the app budgets for them.', f: [
+      { k: 'alcohol', type: 'chips', label: 'Alcoholic drinks a week', opts: [['0', 'None'], ['1-3', '1–3'], ['4-7', '4–7'], ['8+', '8+']], def: '1-3' },
+      { k: 'drinks', type: 'multi', label: 'Usually', opts: [['beer', 'Beer'], ['wine', 'Wine'], ['spritz', 'Spritz / aperitivo'], ['spirits', 'Spirits'], ['cocktails', 'Cocktails']] },
+      { k: 'eatOut', type: 'chips', label: 'Meals out or takeaway a week', opts: [['0', '0'], ['1', '1'], ['2', '2'], ['3+', '3+']], def: '1' },
+      { k: 'outTypes', type: 'multi', label: 'Usually', opts: [['pizza', 'Pizza'], ['sushi', 'Sushi'], ['burger', 'Burger'], ['trattoria', 'Trattoria / pasta'], ['aperitivo', 'Aperitivo'], ['kebab', 'Kebab'], ['poke', 'Poke'], ['fast', 'Fast food']] }
+    ] },
+    { t: 'Supplements', why: 'Only the ones with solid evidence behind them.', f: [
+      { k: 'creatine', type: 'chips', label: 'Creatine monohydrate', hint: '5 g a day: helps keep strength and muscle in a deficit', opts: [['have', 'Have it'], ['buy', 'I\'ll buy it'], ['no', 'No']], def: 'buy' },
+      { k: 'whey', type: 'chips', label: 'Protein powder (whey)', hint: 'Only to make the protein target easier', opts: [['have', 'Have it'], ['buy', 'I\'ll buy it'], ['no', 'No']], def: 'buy' },
+      { k: 'coffee', type: 'chips', label: 'Coffees a day', opts: [[0, '0'], [1, '1'], [2, '2'], [3, '3'], [4, '4+']], def: 2 }
+    ] },
+    { t: 'Dates until June', why: 'Days with a big meal become flex days: planned and budgeted. Trips are days at maintenance.', f: [
+      { k: 'events', type: 'events' }
+    ] },
+    { t: 'Measuring', why: 'What the progress checks will use.', f: [
+      { k: 'tape', type: 'chips', label: 'Tape measure', hint: 'Waist and neck once a week (about €3)', opts: [['have', 'I have one'], ['buy', 'I\'ll buy one']], def: 'buy' },
+      { k: 'dexa', type: 'chips', label: 'DEXA scan', hint: 'The only exact body-fat number: one now and one in June (€50–100)', opts: [['plan', 'I\'ll book one'], ['no', 'Not now']], def: 'no' }
+    ] }
+  ];
+  function setupVal(k) {
+    if (k.indexOf('g.') === 0) return goal[k.slice(2)];
+    return gp()[k];
+  }
+  function setupPut(k, v) {
+    if (k.indexOf('g.') === 0) goal[k.slice(2)] = v; else gp()[k] = v;
+  }
+  var wzStep = 0;
+  function openSetup(step) {
+    wzStep = step == null ? Math.min(gp().step || 0, SETUP.length) : step;
+    paintSetup();
+  }
+  function evDate(e) { return fmtDay(e.date) + (e.to && e.to !== e.date ? ' → ' + fmtDay(e.to) : ''); }
+  function paintSetup() {
+    var wrap = document.getElementById('sheet');
+    var last = wzStep >= SETUP.length, s = SETUP[wzStep];
+    var h = '<div class="sheet-bg" data-close></div><div class="sheet wz"><div class="sheet-grab"></div>' +
+      '<div class="wzs">' + (last ? 'Your plan' : 'Step ' + (wzStep + 1) + ' of ' + SETUP.length) + '</div>' +
+      '<div class="wzbar"><u style="width:' + Math.round(Math.min(wzStep, SETUP.length) / SETUP.length * 100) + '%"></u></div>';
+    if (last) h += setupSummaryHtml();
+    else {
+      h += '<h2>' + esc(s.t) + '</h2><p class="why">' + esc(s.why) + '</p>';
+      s.f.forEach(function(f) {
+        var v = setupVal(f.k);
+        if (v === undefined && f.def !== undefined) v = f.def;
+        h += '<div class="q" data-q="' + f.k + '">';
+        if (f.type === 'events') { h += eventsFieldHtml(); h += '</div>'; return; }
+        h += '<span>' + esc(f.label) + (f.unit ? ' · ' + f.unit : '') + '</span>' + (f.hint ? '<small>' + esc(f.hint) + '</small>' : '');
+        if (f.type === 'chips' || f.type === 'multi') {
+          var sel = f.type === 'multi' ? (v || []) : [v];
+          h += '<div class="opts">' + f.opts.map(function(o) {
+            return '<button class="' + (sel.some(function(x) { return String(x) === String(o[0]); }) ? 'on' : '') + '" data-opt="' + esc(o[0]) + '">' + esc(o[1]) + '</button>';
+          }).join('') + '</div>';
+        } else if (f.type === 'text') {
+          h += '<input type="text" value="' + esc(v || '') + '" placeholder="e.g. pasta, chicken, Greek yogurt, dark chocolate">';
+        } else {
+          h += '<input type="' + f.type + '" value="' + esc(v == null ? '' : v) + '"' + (f.type === 'number' ? ' inputmode="decimal" step="' + (f.step || 1) + '" min="' + f.min + '" max="' + f.max + '"' : '') + '>';
+        }
+        h += '</div>';
+      });
+    }
+    h += '<div class="nav2">' + (wzStep > 0 ? '<button class="ghost" id="wz-back">Back</button>' : '<button class="ghost" data-close>Later</button>') +
+      '<button id="wz-next">' + (last ? 'Save my plan' : wzStep === SETUP.length - 1 ? 'See my plan' : 'Next') + '</button></div></div>';
+    wrap.innerHTML = h;
+    wrap.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var sh = wrap.querySelector('.sheet');
+    if (sh) sh.scrollTop = 0;
+    wrap.querySelectorAll('[data-close]').forEach(function(el) { el.addEventListener('click', function() { readSetupStep(); saveGoal(); closeSheet(); render(); }); });
+    wrap.querySelectorAll('.q .opts button').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var q = b.closest('.q'), f = s && s.f.find(function(x) { return x.k === q.getAttribute('data-q'); });
+        if (!f) return;
+        if (f.type === 'multi') b.classList.toggle('on');
+        else { q.querySelectorAll('.opts button').forEach(function(x) { x.classList.remove('on'); }); b.classList.add('on'); }
+      });
+    });
+    bindEventsField(wrap);
+    var back = document.getElementById('wz-back');
+    if (back) back.addEventListener('click', function() { readSetupStep(); wzStep--; paintSetup(); });
+    document.getElementById('wz-next').addEventListener('click', function() {
+      if (last) {
+        gp().done = gp().done || todayStr();
+        saveGoal();
+        closeSheet();
+        view = 'today';
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (!readSetupStep(true)) return;
+      wzStep++;
+      gp().step = Math.max(gp().step || 0, wzStep);
+      saveGoal();
+      paintSetup();
+    });
+  }
+  // reads the open step's answers into goal; strict = refuse out-of-range numbers
+  function readSetupStep(strict) {
+    var s = SETUP[wzStep];
+    if (!s) return true;
+    var ok = true;
+    s.f.forEach(function(f) {
+      var q = document.querySelector('.wz [data-q="' + f.k + '"]');
+      if (!q || f.type === 'events') return;
+      if (f.type === 'chips') {
+        var b = q.querySelector('.opts button.on');
+        if (b) { var o = f.opts.find(function(x) { return String(x[0]) === b.getAttribute('data-opt'); }); setupPut(f.k, o[0]); }
+      } else if (f.type === 'multi') {
+        setupPut(f.k, Array.prototype.map.call(q.querySelectorAll('.opts button.on'), function(x) {
+          var o = f.opts.find(function(y) { return String(y[0]) === x.getAttribute('data-opt'); }); return o[0];
+        }));
+      } else {
+        var inp = q.querySelector('input'), v = inp.value.trim();
+        if (f.type === 'number') {
+          var n = parseFloat(v.replace(',', '.'));
+          if (!(n >= f.min && n <= f.max)) { if (strict) { ok = false; inp.focus(); alert(f.label + ': enter a number between ' + f.min + ' and ' + f.max + '.'); } return; }
+          setupPut(f.k, n);
+        } else if (f.type === 'date') {
+          if (!v) return;
+          if (f.k === 'g.start' && new Date(v + 'T00:00:00').getDay() !== 1) { if (strict) { ok = false; alert('The plan starts on a Monday.'); } return; }
+          setupPut(f.k, v);
+        } else setupPut(f.k, v);
+      }
+    });
+    return ok;
+  }
+  function eventsFieldHtml() {
+    var h = '<span>Holidays</span><small>Tap the ones with a big meal</small><div class="opts">' + HOLIDAYS.filter(function(x) { return x[0] >= addDays(gStart(), -7) && x[0] <= gEnd(); }).map(function(x) {
+      var on = goal.events.some(function(e) { return e.date === x[0] && e.big; });
+      return '<button class="' + (on ? 'on' : '') + '" data-hol="' + x[0] + '" data-hl="' + esc(x[1]) + '">' + esc(x[1]) + '<br><small style="font-weight:400;opacity:.75;">' + fmtDate(x[0]) + '</small></button>';
+    }).join('') + '</div>';
+    var own = goal.events.filter(function(e) { return !HOLIDAYS.some(function(x) { return x[0] === e.date && e.hol; }); }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+    h += '<div class="q" style="margin-top:20px;"><span>Your own dates</span><small>Dinners, parties, weddings, trips</small><div class="evl">' + (own.length ? own.map(function(e) {
+      return '<div class="ev"><div class="m">' + esc(e.label) + '<small>' + evDate(e) + ' · ' + esc((EV_KINDS.find(function(k) { return k[0] === e.kind; }) || ['', 'Other'])[1]) + '</small></div><button class="ghost" data-evdel="' + e.id + '">Remove</button></div>';
+    }).join('') : '<p class="hint" style="margin:6px 0 0;">None yet.</p>') + '</div>' +
+      '<div class="evadd"><input type="text" id="ev-label" class="full" placeholder="What (e.g. Marco\'s wedding)">' +
+      '<input type="date" id="ev-date" min="' + todayStr() + '"><input type="date" id="ev-to" title="Until (trips)">' +
+      '<select id="ev-kind">' + EV_KINDS.map(function(k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('') + '</select>' +
+      '<button class="ghost" id="ev-add">Add</button></div></div>';
+    return h;
+  }
+  function bindEventsField(wrap) {
+    wrap.querySelectorAll('[data-hol]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var d = b.getAttribute('data-hol');
+        var ex = goal.events.find(function(e) { return e.date === d && e.hol; });
+        if (ex) goal.events = goal.events.filter(function(e) { return e !== ex; });
+        else goal.events.push({ id: uid('ev'), date: d, kind: 'meal', label: b.getAttribute('data-hl'), big: true, hol: true });
+        b.classList.toggle('on', !ex);
+        saveGoal();
+      });
+    });
+    wrap.querySelectorAll('[data-evdel]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        goal.events = goal.events.filter(function(e) { return e.id !== b.getAttribute('data-evdel'); });
+        saveGoal();
+        paintSetup();
+      });
+    });
+    var add = wrap.querySelector('#ev-add');
+    if (add) add.addEventListener('click', function() {
+      var label = document.getElementById('ev-label').value.trim(), d = document.getElementById('ev-date').value;
+      var to = document.getElementById('ev-to').value, kind = document.getElementById('ev-kind').value;
+      if (!label || !d) { alert('Enter what it is and the date.'); return; }
+      goal.events.push({ id: uid('ev'), date: d, to: to && to > d ? to : undefined, kind: kind, label: label, big: kind === 'meal' || kind === 'party' });
+      saveGoal();
+      paintSetup();
+    });
+  }
+  function setupSummaryHtml() {
+    var d = addDays(gStart(), 2), tr = dayTargets(d), rest = dayTargets(addDays(gStart(), 1));
+    var w = curWeight(), maint = tdeeModel(w, bfEstimate().v, gp().steps || 6000);
+    return '<h2>Your plan</h2><p class="why">Built from your answers and today\'s weight. From the baseline week on, your real weigh-ins take over, and every Monday the numbers are checked against your trend.</p>' +
+      '<table class="sumt">' +
+        '<tr><td>Start · end</td><td>' + fmtDay(gStart()) + ' → ' + fmtDay(gEnd()) + '</td></tr>' +
+        '<tr><td>Baseline week</td><td>' + fmtDate(addDays(gStart(), -7)) + '–' + fmtDate(addDays(gStart(), -1)) + '</td></tr>' +
+        '<tr><td>Maintenance now (estimate)</td><td>' + fmtK(maint) + ' kcal</td></tr>' +
+        '<tr><td>Training day</td><td>' + fmtK(tr.kcal) + ' kcal</td></tr>' +
+        '<tr><td>Rest day</td><td>' + fmtK(rest.kcal) + ' kcal</td></tr>' +
+        '<tr><td>Protein · fat · carbs</td><td>' + tr.p + ' · ' + tr.f + ' · ' + tr.c + ' g</td></tr>' +
+        '<tr><td>Steps · training / rest day</td><td>' + fmtK(tr.steps) + ' / ' + fmtK(rest.steps) + '</td></tr>' +
+        '<tr><td>Sleep</td><td>7½–8 h</td></tr>' +
+        '<tr><td>Flex days planned</td><td>' + goal.events.filter(function(e) { return e.big; }).length + '</td></tr>' +
+        '<tr><td>Route decision</td><td>' + fmtDay(routeDecideDate()) + '</td></tr>' +
+      '</table><p class="why" style="margin-top:12px;">Change any answer later in Settings → Plan setup.</p>';
+  }
+
+  // ---------- Today ----------
+  function headChip(d) {
+    var i = dayIdx(d);
+    if (i < 0) return '<span class="hchip">Starts in ' + (-i) + (i === -1 ? ' day' : ' days') + '</span>';
+    if (i >= G_WEEKS * 7) return '<span class="hchip">Plan complete</span>';
+    return '<span class="hchip">Week ' + weekNo(d) + ' / ' + G_WEEKS + '</span>';
+  }
+  function phaseLine(t, dt) {
+    var ph = dt.phase, w = dt.w;
+    if (ph.id === 'pre') return ['Recover, then get ready', 'Eat normally and drink plenty until you\'re fully well. The baseline week starts ' + fmtDay(addDays(gStart(), -7)) + '.'];
+    if (ph.id === 'base') return ['Measure your starting point', 'Eat as you normally do and weigh in every morning. The plan starts ' + fmtDay(gStart()) + '.'];
+    if (ph.id === 'after') return ['Plan complete', 'Maintain: same habits, maintenance calories.'];
+    if (dt.kind === 'hold') return ['Target body fat reached', 'Eat at maintenance until the next phase; keep training and steps.'];
+    if (ph.kind === 'maint') return ['Eat at maintenance this week', 'A planned break: hunger, energy and training recover. Back to fat loss ' + fmtDay(addDays(phaseEnd(ph), 1)) + '.'];
+    if (dt.kind === 'lean') return ['Build slowly', 'A small surplus to add muscle while staying lean: about +0.1 kg a week.'];
+    var kg = round1(w * dt.rate / 100);
+    return ['Lose about ' + kg.toFixed(1).replace(/\.0$/, '') + ' kg a week', 'Until ' + fmtDay(phaseEnd(ph)) + '. ' + (dt.rate <= 0.45 ? 'Slower now you\'re leaner: it keeps the muscle on.' : 'Steady, so the muscle stays on.')];
+  }
+  function phaseCardHtml(t, dt) {
+    var ph = dt.phase, i = dayIdx(t), total = G_WEEKS * 7, ln = phaseLine(t, dt);
+    var pct = i < 0 ? 0 : Math.min(100, (i + 1) / total * 100);
+    var st = trackStatus(t);
+    var stHtml = st ? ' <span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead ' + round1(-st.diff) + ' kg' : 'Behind ' + round1(st.diff) + ' kg') + '</span>' : '';
+    return '<div class="gcard glass phc" data-goplan="1">' + CHEV_R +
+      '<h3>' + esc(ph.name) + stHtml + '</h3>' +
+      '<div class="pt">' + esc(ln[0]) + '</div><p>' + esc(ln[1]) + '</p>' +
+      '<div class="pbar"><u style="width:' + pct + '%"></u></div>' +
+      '<div class="pends"><span>' + fmtDate(gStart()) + '</span><span>' + (i < 0 ? 'Goal: ' + gTarget().w + ' kg · ' + gTarget().bf + '%' : 'Day ' + Math.min(i + 1, total) + ' of ' + total) + '</span><span>' + fmtDate(gEnd()) + '</span></div></div>';
+  }
+  var READY = [
+    ['well', 'Fully recovered', 'Until then: no training, 2.5–3 L of water a day plus rehydration salts, normal meals.'],
+    ['setup', 'Plan set up', 'Ten quick questions: everything else is worked out from them.'],
+    ['kscale', 'Kitchen scale', 'For exact portions from the first day of the plan (about €10).'],
+    ['tape', 'Tape measure', 'Waist and neck every Sunday (about €3).'],
+    ['creatine', 'Creatine monohydrate', 'Plain creatine monohydrate, 300–500 g pot; 5 g a day from now on.'],
+    ['whey', 'Protein powder', 'Any plain whey; only to make the protein target easier.'],
+    ['dexa', 'DEXA booked', 'Optional: once in the baseline week, once in June.']
+  ];
+  function readyItems() {
+    var p = gp();
+    return READY.filter(function(r) {
+      if (r[0] === 'kscale') return p.kscale !== 'have';
+      if (r[0] === 'tape') return p.tape !== 'have';
+      if (r[0] === 'creatine') return p.creatine !== 'no' && p.creatine !== 'have';
+      if (r[0] === 'whey') return p.whey === 'buy';
+      if (r[0] === 'dexa') return p.dexa === 'plan';
+      return true;
+    });
+  }
+  function readyDone(k) { return k === 'setup' ? setupDone() : !!goal.ready[k]; }
+  function readyCardHtml() {
+    var items = readyItems();
+    var left = items.filter(function(r) { return !readyDone(r[0]); }).length;
+    if (!left) return '';
+    return '<div class="gcard glass"><h3>Get ready<em>' + (items.length - left) + ' of ' + items.length + '</em></h3><ul class="tasks">' + items.map(function(r) {
+      var on = readyDone(r[0]);
+      return '<li class="' + (on ? 'on' : '') + '"><button class="tick' + (on ? ' on' : '') + '" data-ready="' + r[0] + '" aria-label="Done">' + CHECK + '</button><div>' + esc(r[1]) + '<small>' + esc(r[2]) + '</small></div></li>';
+    }).join('') + '</ul></div>';
+  }
+  function setupCardHtml() {
+    var st = gp().step || 0;
+    return '<div class="banner glass"><b>' + (st ? 'Finish setting up your plan' : 'Set up your plan') + '</b>' +
+      '<p>Ten quick questions — about 3 minutes. Calories, meals, steps and every check are worked out from your answers.</p>' +
+      '<div class="row2"><button data-setup="1">' + (st ? 'Continue · step ' + Math.min(st + 1, SETUP.length) : 'Start setup') + '</button></div></div>';
+  }
+  function morningCardHtml(t, lg, dt) {
+    var ph = dt.phase, prev = trendAt(addDays(t, -1)), h = '<div class="gcard glass"><h3>Morning<em>' + (lg.sick ? 'sick day' : '') + '</em></h3>';
+    if (lg.w > 0) {
+      var tr = trendAt(t), wk = slopeKgWeek(14, t);
+      h += '<div class="big">' + lg.w + '<small>kg' + (lg.bf ? ' · ' + lg.bf + '% fat' : '') + '</small></div>' +
+        '<p>' + (lg.sick ? 'Not counted in the trend while you\'re sick.' : 'Trend <b>' + round1(tr) + ' kg</b>' + (wk != null ? ' · ' + (wk <= 0 ? '−' : '+') + Math.abs(round1(wk)) + ' kg a week' : '') + '.') +
+        ' <button class="lnk" data-wedit="1">Change</button></p>';
+    } else {
+      h += '<p style="margin-top:0;">' + (ph.id === 'pre' ? 'Weigh in anyway: it gets you into the habit. ' : '') + 'After the bathroom, before eating or drinking, without clothes.</p>' +
+        '<div class="inrow"><input type="number" inputmode="decimal" step="0.05" id="g-w" placeholder="' + (prev ? round1(prev) : 'kg') + '"><span class="u">kg</span>' +
+        '<input type="number" inputmode="decimal" step="0.1" id="g-bf" placeholder="fat %" style="flex:.8;"><span class="u">%</span>' +
+        '<button id="g-wsave">Save</button></div>';
+    }
+    var sl = lg.sl;
+    h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + sl + ' h</b>' : '') + '</p><div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
+      return '<button class="' + (sl === v ? 'on' : '') + '" data-sleep="' + v + '">' + (v === 5 ? '≤5' : v === 9 ? '9+' : String(v).replace('.5', '½')) + '</button>';
+    }).join('') + '</div>' +
+      '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button> · <button class="lnk" data-gobody="1">Upload scale report</button></p></div>';
+    return h;
+  }
+  function todaysWorkoutDay(t) {
+    var id = pickStartDay(), d = routine.find(function(x) { return x.id === id; }) || routine[0];
+    return d ? effDay(d) : null;
+  }
+  function trainCardHtml(t, dt, lg) {
+    var h = '<div class="gcard glass"><h3>Training</h3>';
+    if (lg.sick) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Skip it today</div><p>Rest is what helps now. Nothing in the plan shifts: the next session simply picks up where you left off.</p></div>';
+    if (dayIdx(t) < 0 && !goal.ready.well) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Not until you\'re well</div><p>Training while dehydrated and run down costs more than it gives. Once you\'ve felt fine for a day or two, tick "Fully recovered" above and your next workout shows up here.</p></div>';
+    var day = todaysWorkoutDay(t), trained = Object.keys(entries).some(function(k) { return loggedOn(k, t); });
+    if (!dt.train || !day) {
+      return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p>' +
+        '<p><button class="lnk" data-gotrain="1">Train anyway</button></p></div>';
+    }
+    var prog = dayProgress(day), sp = setProgress(day), done = prog.total && prog.done >= prog.total;
+    var note = dt.phase.id === 'pre' || dt.phase.id === 'base' ? 'First session after being sick: stop 2–3 reps short of the coach\'s targets.'
+      : dt.kind === 'cut' ? 'In a deficit the win is holding your weights: follow the coach, leave 1–2 reps in reserve on the big lifts.'
+      : 'Follow the coach: every set is pre-filled with today\'s weight and reps.';
+    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><div class="pt" style="font-size:22px;font-weight:700;">' + esc(day.label) + (done ? ' ✓' : '') + '</div>' +
+      '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (gp().trainAt ? ' · ' + esc(gp().trainAt) : '') + '</p></div>' +
+      '<div style="position:relative;width:52px;height:52px;flex:0 0 auto;">' + ringSvg(sp.total ? sp.done / sp.total * 100 : 0, 52, 2.5) + '<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;color:var(--t2);">' + sp.done + '/' + sp.total + '</b></div></div>' +
+      '<p>' + esc(note) + '</p>' +
+      '<button class="cta" data-gotrain="1">' + (done ? 'View workout' : trained || prog.started ? 'Continue workout' : 'Open workout') + ' ' + ARROW + '</button></div>';
+    return h;
+  }
+  function foodCardHtml(t, dt, lg) {
+    var ph = dt.phase, h = '<div class="gcard glass"><h3>Food<em>' + (dt.event ? esc(dt.event.label) + ' · flex day' : dt.sick ? 'maintenance' : dt.trip ? 'travel · maintenance' : dt.train ? 'training day' : 'rest day') + '</em></h3>';
+    if (ph.id === 'pre') return h + '<p style="margin-top:0;">Eat normally while you recover — <b>no deficit yet</b>. Drink 2.5–3 litres a day, with rehydration salts until you\'re well. Protein at every meal helps you recover.</p></div>';
+    if (ph.id === 'base') return h + '<p style="margin-top:0;"><b>Eat as you normally do</b> — don\'t start dieting early. This week, together with your weigh-ins, shows your real maintenance. Estimated now: <b>' + fmtK(dt.tdee) + ' kcal</b>.</p></div>';
+    var meals = gp().meals || 4, pm = Math.round(dt.p / meals / 5) * 5;
+    h += '<div class="macro"><div class="kring">' + ringSvg(100, 92, 3) + '<b>' + fmtK(dt.kcal) + '<small>KCAL</small></b></div><div>' +
+      [['Protein', dt.p, 'p'], ['Carbs', dt.c, 'c'], ['Fat', dt.f, 'f']].map(function(m) {
+        var pct = Math.round(m[1] * (m[2] === 'f' ? 9 : 4) / dt.kcal * 100);
+        return '<div class="mrow"><span>' + m[0] + '</span><i><u style="width:' + pct + '%"></u></i><b>' + m[1] + ' g</b></div>';
+      }).join('') + '</div></div>';
+    if (dt.sick) h += '<p>Sick day: eat to maintenance, no deficit. Keep the protein up and drink plenty.</p>';
+    else if (dt.event) h += '<p><b>Flex day.</b> Enjoy it: normal breakfast and a light, high-protein lunch, then the meal without counting. The rest of the week is already adjusted.</p>';
+    else if (dt.trip) h += '<p><b>Travel day: maintenance.</b> No deficit while away — protein at every meal, walk a lot, alcohol only with meals.</p>';
+    else h += '<p>' + meals + ' meals with about <b>' + pm + ' g of protein</b> each. ' + (dt.train ? 'More carbs today: put most of them in the meals before and after training.' : 'Rest day: a little less, mostly from carbs.') + ' Vegetables at lunch and dinner (400 g+ a day).</p>';
+    return h + '</div>';
+  }
+  function habitsHtml(t, dt, lg) {
+    var p = gp(), wake = p.wake || '07:00';
+    var bed = (function() { var m = parseInt(wake.slice(0, 2), 10) * 60 + parseInt(wake.slice(3), 10) - 8 * 60 - 15; m = (m + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); })();
+    var st = lg.st, wa = lg.wa || 0;
+    var h = '<div class="hgrid">' +
+      '<div class="hb glass' + (st >= dt.steps ? ' ok' : '') + '"><small>Steps</small><b>' + (st ? fmtK(st) : '—') + '<span> / ' + fmtK(dt.steps) + '</span></b>' +
+        '<em>' + (dt.train ? 'Training day' : 'Rest day: walk more') + '</em><div class="hbtn"><input type="number" inputmode="numeric" id="g-steps" placeholder="steps" value="' + (st || '') + '"></div></div>' +
+      '<div class="hb glass' + (wa >= dt.water ? ' ok' : '') + '"><small>Water</small><b>' + wa + '<span> / ' + dt.water + ' L</span></b>' +
+        '<em>' + (dt.train ? '+0.5 L for training' : 'Through the day') + '</em><div class="hbtn"><button class="ghost" data-water="-0.25">−</button><button class="ghost" data-water="0.5">+0.5 L</button></div></div>';
+    if (p.creatine === 'have' || goal.ready.creatine) h += '<div class="hb glass' + (lg.cr ? ' ok' : '') + '"><small>Creatine</small><b>' + (lg.cr ? 'Taken' : '5 g') + '</b><em>Any time, every day</em>' +
+      '<div class="hbtn"><button class="' + (lg.cr ? 'ghost' : '') + '" data-creat="1">' + (lg.cr ? 'Undo' : 'Taken') + '</button></div></div>';
+    h += '<div class="hb glass"><small>Sleep tonight</small><b>' + bed + '</b><em>Lights out, for 7½–8 h before ' + esc(wake) + '</em></div>';
+    return h + '</div>';
+  }
+  function closeDayHtml(t, lg, dt) {
+    var ph = dt.phase;
+    var h = '<div class="gcard glass"><h3>Close the day<em>' + (new Date().getHours() < 17 ? 'this evening' : '') + '</em></h3>';
+    if (ph.id !== 'pre' && ph.id !== 'base' && !lg.sick) {
+      h += '<p style="margin-top:0;">How did eating go?</p><div class="opts">' + [['plan', 'As planned'], ['over', 'A bit over'], ['off', 'Off plan']].map(function(o) {
+        return '<button class="' + (lg.eat === o[0] ? 'on' : '') + '" data-eat="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+      if (lg.eat === 'off') h += '<div class="inrow"><input type="number" inputmode="numeric" id="g-kc" placeholder="about how many kcal in total?" value="' + (lg.kc || '') + '"><span class="u">kcal</span></div>' +
+        '<p>A guess is fine (a pizza ≈ 900–1,100, a beer ≈ 200, a dessert ≈ 400). It only corrects the maintenance estimate — no compensating tomorrow.</p>';
+    }
+    h += '<p>Energy today</p><div class="opts r5">' + [1, 2, 3, 4, 5].map(function(v) { return '<button class="' + (lg.en === v ? 'on' : '') + '" data-en="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<p>Hunger today</p><div class="opts r5">' + [1, 2, 3, 4, 5].map(function(v) { return '<button class="' + (lg.hu === v ? 'on' : '') + '" data-hu="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<p style="font-size:11.5px;color:var(--t3);">1 = very low · 5 = very high. Two weeks of low energy or high hunger and the plan eases off.</p></div>';
+    return h;
+  }
+  // what's coming: measurements on Sundays, photos on the first Sunday of the month, phases, events
+  function upcoming(t) {
+    var out = [], i = dayIdx(t);
+    if (i < -7) out.push([addDays(gStart(), -7), 'Baseline week starts', 'Weigh in every morning, eat as usual.']);
+    if (i < 0) out.push([gStart(), 'Plan starts', 'Fat loss · block 1 — your meal plan and targets switch on.']);
+    var sun = addDays(mondayOf(t), 6);
+    if (sun >= addDays(gStart(), -7)) out.push([sun, 'Sunday measurements', 'Waist and neck after the weigh-in' + (parseInt(sun.slice(8), 10) <= 7 ? ', and progress photos (front, side, back)' : '') + '; upload the scale report.']);
+    phases().forEach(function(p) {
+      var s = phaseStart(p);
+      if (s > t && s <= addDays(t, 21) && p.id !== 'base' && p.id !== 'cut1') out.push([s, p.name + ' starts', p.kind === 'maint' ? 'A week at maintenance.' : '']);
+    });
+    if (routeDecideDate() > t && routeDecideDate() <= addDays(t, 21)) out.push([routeDecideDate(), 'Checkpoint: route decision', 'Your real numbers decide the last 8 weeks.']);
+    goal.events.forEach(function(e) { if (e.date >= t && e.date <= addDays(t, 21)) out.push([e.date, e.label, e.kind === 'trip' ? 'Days at maintenance.' : e.big ? 'Flex day, already budgeted.' : '']); });
+    return out.sort(function(a, b) { return a[0].localeCompare(b[0]); }).filter(function(x) { return x[0] >= t; }).slice(0, 4);
+  }
+  function upcomingHtml(t) {
+    var u = upcoming(t);
+    if (!u.length) return '';
+    return '<div class="gcard glass"><h3>Coming up</h3><ul class="tasks">' + u.map(function(x) {
+      return '<li><div><b style="font-weight:600;">' + esc(x[1]) + '</b> <span style="color:var(--t3);font-size:12px;">· ' + (x[0] === t ? 'today' : fmtDay(x[0])) + '</span>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</div></li>';
+    }).join('') + '</ul></div>';
+  }
+  function sundayTasksHtml(t) {
+    if (new Date(t + 'T00:00:00').getDay() !== 0 || dayIdx(t) < -7) return '';
+    var wa = latestOn('waist', t), ne = latestOn('neck', t), first = parseInt(t.slice(8), 10) <= 7;
+    var mDone = wa && wa.date === t && ne && ne.date === t, rDone = body.reports.some(function(r) { return r.date === t; });
+    return '<div class="gcard glass"><h3>Sunday checks</h3><ul class="tasks">' +
+      '<li class="' + (mDone ? 'on' : '') + '"><span class="tick' + (mDone ? ' on' : '') + '">' + CHECK + '</span><div>Waist and neck<small>Waist at the navel after breathing out; neck just below the Adam\'s apple. <button class="lnk" data-measure-now="1">Log them</button></small></div></li>' +
+      '<li class="' + (rDone ? 'on' : '') + '"><span class="tick' + (rDone ? ' on' : '') + '">' + CHECK + '</span><div>Scale report<small>Today\'s FitDays report. <button class="lnk" data-gobody="1">Upload</button></small></div></li>' +
+      (first ? '<li><span class="tick">' + CHECK + '</span><div>Progress photos<small>Front, side, back: same spot, same light, same time. <button class="lnk" data-gobody="1">Take them</button></small></div></li>' : '') +
+      '</ul></div>';
+  }
+  function tipHtml(t, dt) {
+    var tip = tipFor(t, dt.phase.id === 'base' ? 'base' : dt.kind);
+    return '<div class="gcard glass"><h3>Good to know</h3><div style="font-size:15px;font-weight:600;">' + esc(tip[1]) + '</div><p>' + esc(tip[2]) + '</p></div>';
+  }
+  function renderToday() {
+    var root = document.getElementById('view');
+    var t = todayStr(), lg = gGet(t), dt = dayTargets(t);
+    var h = '<div class="vhead"><div><p class="ov">' + esc(longDate(t)) + '</p><h1 class="ttl">Today</h1></div>' + headChip(t) + '</div>';
+    h += phaseCardHtml(t, dt);
+    if (!setupDone()) h += setupCardHtml();
+    if (dt.phase.id === 'pre' || dt.phase.id === 'base') h += readyCardHtml();
+    h += morningCardHtml(t, lg, dt) + sundayTasksHtml(t) + trainCardHtml(t, dt, lg) + foodCardHtml(t, dt, lg) + habitsHtml(t, dt, lg) + closeDayHtml(t, lg, dt) + upcomingHtml(t) + tipHtml(t, dt);
+    root.innerHTML = h;
+    bindToday(root, t);
+  }
+  function bindToday(root, t) {
+    var on = function(sel, fn) { root.querySelectorAll(sel).forEach(function(b) { b.addEventListener('click', function(e) { fn(b, e); }); }); };
+    on('[data-goplan]', function() { view = 'strength'; progTab = 'plan'; render(); window.scrollTo(0, 0); });
+    on('[data-setup]', function() { openSetup(); });
+    on('[data-ready]', function(b) {
+      var k = b.getAttribute('data-ready');
+      if (k === 'setup') { openSetup(); return; }
+      goal.ready[k] = !goal.ready[k];
+      saveGoal(); render();
+    });
+    var ws = document.getElementById('g-wsave');
+    if (ws) ws.addEventListener('click', function() {
+      var w = parseFloat(String(document.getElementById('g-w').value).replace(',', '.'));
+      var bf = parseFloat(String(document.getElementById('g-bf').value).replace(',', '.'));
+      if (!(w >= 30 && w <= 250)) { alert('Enter your weight in kg.'); return; }
+      gSet(t, 'w', Math.round(w * 100) / 100);
+      if (bf >= 3 && bf <= 60) gSet(t, 'bf', round1(bf));
+      vib(10); render();
+    });
+    on('[data-wedit]', function() { gSet(t, 'w', null); gSet(t, 'bf', null); render(); setTimeout(function() { var i = document.getElementById('g-w'); if (i) i.focus(); }, 50); });
+    on('[data-sleep]', function(b) { var v = parseFloat(b.getAttribute('data-sleep')); gSet(t, 'sl', gGet(t).sl === v ? null : v); render(); });
+    on('[data-sick]', function() { gSet(t, 'sick', gGet(t).sick ? null : true); render(); });
+    on('[data-gobody]', function() { view = 'strength'; progTab = 'body'; render(); window.scrollTo(0, 0); });
+    on('[data-measure-now]', function() { openMeasureSheet(t); });
+    on('[data-gotrain]', function() { view = 'log'; activeDay = pickStartDay(); render(); window.scrollTo(0, 0); });
+    on('[data-water]', function(b) { var v = Math.max(0, Math.round(((gGet(t).wa || 0) + parseFloat(b.getAttribute('data-water'))) * 4) / 4); gSet(t, 'wa', v || null); render(); });
+    on('[data-creat]', function() { gSet(t, 'cr', gGet(t).cr ? null : true); vib(10); render(); });
+    on('[data-eat]', function(b) { var v = b.getAttribute('data-eat'); gSet(t, 'eat', gGet(t).eat === v ? null : v); if (v !== 'off') gSet(t, 'kc', null); render(); });
+    on('[data-en]', function(b) { var v = parseInt(b.getAttribute('data-en'), 10); gSet(t, 'en', gGet(t).en === v ? null : v); render(); });
+    on('[data-hu]', function(b) { var v = parseInt(b.getAttribute('data-hu'), 10); gSet(t, 'hu', gGet(t).hu === v ? null : v); render(); });
+    var stp = document.getElementById('g-steps');
+    if (stp) stp.addEventListener('change', function() { var v = parseInt(stp.value, 10); gSet(t, 'st', v > 0 ? v : null); render(); });
+    var kc = document.getElementById('g-kc');
+    if (kc) kc.addEventListener('change', function() { var v = parseInt(kc.value, 10); gSet(t, 'kc', v > 300 ? v : null); render(); });
+  }
+
+  // ---------- Plan (Progress → Plan) ----------
+  function phaseNote(p) {
+    return {
+      pre: 'Recover from being sick, set up the plan, get a kitchen scale and a tape measure.',
+      base: 'Eat as usual, weigh in every morning, log steps; Sunday: waist, neck, photos, scale report.',
+      cut1: 'About 0.6% of your weight a week. Christmas and New Year are flex days, already budgeted.',
+      brk1: 'Maintenance calories for a week: recovery for hunger, hormones and training.',
+      cut2: 'About 0.5% a week, slower as you get leaner. Easter is budgeted.',
+      brk2: 'Maintenance week before the last block.',
+      cut3: 'The final push to 9%: about 0.4–0.45% a week, the slowest pace keeps the most muscle.',
+      build: 'You stop at ~12% and add muscle with a small surplus, toward 75 kg lean.',
+      after: 'Maintenance, then the next goal.'
+    }[p.id] || '';
+  }
+  function planHtml() {
+    var t = todayStr(), dt = dayTargets(t), tg = gTarget(), est = bfEstimate(t), w = trendAt(t);
+    var st = trackStatus(t), pr = projection(), i = dayIdx(t);
+    var h = '<div class="gcard glass"><h3>The goal<em>' + fmtDay(gEnd()) + '</em></h3>' +
+      '<div class="big">' + tg.w + '<small>kg</small> · ' + tg.bf + '<small>% body fat</small></div>' +
+      '<div class="kvs" style="margin-top:14px;">' +
+        '<div>Trend weight<b>' + (w ? round1(w) + ' <small>kg</small>' : '—') + '</b></div>' +
+        '<div>Body fat (est.)<b>' + (est.v != null ? round1(est.v) + ' <small>% · ' + esc(est.src) + '</small>' : (gp().bfGuess || '—') + ' <small>% · your guess</small>') + '</b></div>' +
+        '<div>Lean mass (est.)<b>' + (w && (est.v != null || gp().bfGuess) ? round1(w * (1 - (est.v != null ? est.v : gp().bfGuess) / 100)) + ' <small>kg</small>' : '—') + '</b></div>' +
+        '<div>Status<b>' + (st ? '<span class="status' + (st.cls === 'behind' ? ' warn' : '') + '">' + (st.cls === 'ok' ? 'On track' : st.cls === 'ahead' ? 'Ahead' : 'Behind') + '</span>' : '<span class="status mute">' + (i < 7 ? 'From week 2' : 'Needs weigh-ins') + '</span>') + '</b></div>' +
+      '</div>' +
+      '<p>Route: <b>' + (gRoute() === 'original' ? '9% by spring, then build toward ' + tg.w + ' kg' : gRoute() === 'balanced' ? '~12% by spring, then a slow build' : 'decided ' + fmtDay(routeDecideDate())) + '</b>' +
+      (!goal.route && routeMemo && gRoute() !== 'auto' ? ' — chosen on ' + fmtDate(routeDecideDate()) + ' from an estimated ' + round1(routeMemo.bf) + '% (change it in Settings)' : '') + '. ' +
+      (gRoute() === 'auto' ? 'If your numbers by then say you started around 15% or lower, the plan goes for 9% directly; otherwise it stops at ~12% and builds muscle first.' : '') + '</p></div>';
+
+    // timeline
+    var total = G_WEEKS * 7 + 7, segs = phases().filter(function(p) { return p.id !== 'pre' && p.id !== 'after'; });
+    var nowPct = Math.max(0, Math.min(100, (i + 7) / total * 100));
+    h += '<div class="gcard glass"><h3>26 weeks<em>' + (i < 0 ? 'starts ' + fmtDay(gStart()) : 'week ' + Math.min(weekNo(t), G_WEEKS)) + '</em></h3>' +
+      '<div class="tlbar">' + segs.map(function(p) { return '<span class="' + p.kind + '" style="width:' + ((p.to - p.from + 1) / total * 100) + '%"></span>'; }).join('') +
+        (i >= -7 && i < G_WEEKS * 7 ? '<span class="now" style="left:calc(' + nowPct + '% - 1.5px)"></span>' : '') + '</div>' +
+      '<div class="tlleg"><span>' + fmtDate(addDays(gStart(), -7)) + '</span><span>' + fmtDate(gEnd()) + '</span></div>' +
+      '<ul class="phl">' + segs.map(function(p) {
+        var cur = p === dt.phase;
+        return '<li class="' + (cur ? 'cur' : '') + '"><i class="' + p.kind + '"></i><div><b>' + esc(p.name) + '</b> <span style="color:var(--t3);font-size:11.5px;">' + fmtDate(phaseStart(p)) + '–' + fmtDate(phaseEnd(p)) + '</span><small>' + esc(phaseNote(p)) + '</small></div></li>';
+      }).join('') + '</ul></div>';
+
+    // today's numbers
+    var tr = dayTargets(nextOf(t, true)), rs = dayTargets(nextOf(t, false)), td = tdeeNow(t);
+    h += '<div class="gcard glass"><h3>Your numbers<em>' + (i < 0 ? 'from ' + fmtDay(gStart()) : 'this week') + '</em></h3><div class="kvs">' +
+      '<div>Training day<b>' + fmtK(tr.kcal) + ' <small>kcal</small></b></div><div>Rest day<b>' + fmtK(rs.kcal) + ' <small>kcal</small></b></div>' +
+      '<div>Protein<b>' + tr.p + ' <small>g a day</small></b></div><div>Fat · carbs<b>' + tr.f + ' · ' + tr.c + ' <small>g</small></b></div>' +
+      '<div>Steps<b>' + fmtK(tr.steps) + ' <small>/ ' + fmtK(rs.steps) + ' rest</small></b></div><div>Water<b>' + tr.water + ' <small>L</small></b></div>' +
+      '<div>Sleep<b>7½–8 <small>h</small></b></div><div>Maintenance<b>' + fmtK(td.v) + ' <small>kcal' + (td.obs ? ' · measured' : ' · estimate') + '</small></b></div>' +
+      '</div><details class="more"><summary>How these are worked out</summary><div>' +
+      'Maintenance: Mifflin-St Jeor' + (bfEstimate(t).v != null ? ' averaged with Katch-McArdle (lean mass)' : '') + ' × ' + (JOB[gp().job] || 1.15) + ' for your work, plus 0.0005 kcal per step per kg and ' + trainDaysPerWeek() + ' sessions × 280 kcal a week. ' +
+      'From week 3 it is corrected with what you actually eat and how your trend moves (7,700 kcal per kg). Fat loss days take the week\'s rate off maintenance; training days get 100 kcal more (as carbs), rest days 130 less. ' +
+      'Protein 2 g per kg, fat 27% of calories (0.6–1 g per kg), carbs the rest. Steps: your average + 2,000 (8,000–11,000), 2,000 more on rest days.</div></details></div>';
+
+    // milestones
+    h += '<div class="gcard glass"><h3>Milestones<em>projected</em></h3><table class="mst"><tr><th>Date</th><th>Weight</th><th>Body fat</th></tr>' +
+      MILESTONE_WEEKS.map(function(wk) {
+        var p = pr[wk], past = p.date < t, cur = !past && (wk === MILESTONE_WEEKS.find(function(x) { return pr[x].date >= t; }));
+        var actual = past ? weekAvgW(mondayOf(p.date)) : null;
+        return '<tr class="' + (cur ? 'cur' : past ? 'past' : '') + '"><td><b>' + fmtDate(p.date) + '</b><br><small style="color:var(--t3);">week ' + wk + '</small></td>' +
+          '<td><b>' + round1(p.w - 0.6) + '–' + round1(p.w + 0.6) + '</b> kg' + (actual ? '<br><small>you: ' + round1(actual) + '</small>' : '') + '</td><td>≈' + Math.round(p.bf) + '%</td></tr>';
+      }).join('') + '</table><p>From a start of <b>' + round1(pr[0].w) + ' kg</b> at ~' + Math.round(pr[0].bf) + '% (' + (baselineWeight() ? 'baseline week' : 'not measured yet') + '), keeping your lean mass. Recalculated as your numbers come in.</p></div>';
+
+    // checks and their cadence
+    h += '<div class="gcard glass"><h3>Checks</h3><ul class="tasks">' + [
+      ['Every morning', 'Weigh-in (and the scale\'s body fat), sleep.'],
+      ['Every evening', 'Steps, water, how eating went, energy and hunger.'],
+      ['Every Sunday', 'Waist and neck, the FitDays report.'],
+      ['Every Monday', 'Weekly check-in: the plan compares your trend with the target and adjusts calories or steps.'],
+      ['First Sunday of the month', 'Progress photos (front, side, back) and all measurements.'],
+      [fmtDay(routeDecideDate()), 'Checkpoint: which route for the last 8 weeks.'],
+      [fmtDay(gEnd()), 'Final check' + (gp().dexa === 'plan' ? ' and the second DEXA' : '') + '.']
+    ].map(function(x) { return '<li><div><b style="font-weight:600;">' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div></li>'; }).join('') + '</ul></div>';
+
+    // flex days
+    var evs = goal.events.slice().sort(function(a, b) { return a.date.localeCompare(b.date); }).filter(function(e) { return (e.to || e.date) >= t; });
+    h += '<div class="gcard glass"><h3>Dates<em>' + evs.length + ' planned</em></h3>' + (evs.length ? '<ul class="tasks">' + evs.map(function(e) {
+      return '<li><div><b style="font-weight:600;">' + esc(e.label) + '</b> <span style="color:var(--t3);font-size:12px;">· ' + evDate(e) + '</span><small>' + (e.kind === 'trip' ? 'Maintenance days: no deficit, keep walking, protein at every meal.' : e.big ? 'Flex day: maintenance +400 kcal; the rest of the week gives back a little.' : '') + '</small></div></li>';
+    }).join('') + '</ul>' : '<p style="margin-top:0;">No dates yet.</p>') + '<p><button class="lnk" data-setup-step="8">Add or change dates</button></p></div>';
+    return h;
+  }
+  // next training day / rest day from d (for "your numbers")
+  function nextOf(d, train) {
+    var s = dayIdx(d) < 0 ? gStart() : d;
+    for (var k = 0; k < 7; k++) { var x = addDays(s, k); if (restDaysOf(activePlan()).indexOf(new Date(x + 'T00:00:00').getDay()) < 0 === train) return x; }
+    return s;
+  }
+  function bindPlan(root) {
+    root.querySelectorAll('[data-setup-step]').forEach(function(b) { b.addEventListener('click', function() { openSetup(parseInt(b.getAttribute('data-setup-step'), 10)); }); });
   }
 
   // ---------- bootstrap ----------
@@ -5795,11 +6829,12 @@
     if (!d) return;
     var p = dayProgress(effDay(d));
     inSession = p.started > 0 && p.done < p.total;
+    if (inSession) view = 'log';
   })();
 
+  document.getElementById('nav-today').addEventListener('click', function() { view = 'today'; render(); window.scrollTo(0, 0); });
   document.getElementById('nav-log').addEventListener('click', function() { view = 'log'; render(); window.scrollTo(0, 0); });
   document.getElementById('nav-strength').addEventListener('click', function() { view = 'strength'; render(); window.scrollTo(0, 0); });
-  document.getElementById('nav-edit').addEventListener('click', function() { view = 'edit'; render(); window.scrollTo(0, 0); });
   document.getElementById('nav-data').addEventListener('click', function() { view = 'data'; render(); window.scrollTo(0, 0); });
   document.getElementById('backup-note').addEventListener('click', function() { view = 'data'; render(); });
   document.getElementById('timer-stop').addEventListener('click', function(e) { e.stopPropagation(); stopTimer(); });
@@ -5849,6 +6884,7 @@
     saveEntries();
     if (data.prepost && typeof data.prepost === 'object' && !Array.isArray(data.prepost)) { prepost = data.prepost; savePrepost(); }
     if (data.body && typeof data.body === 'object' && !Array.isArray(data.body)) { body = data.body; normBody(); saveBody(); }
+    if (data.goal && typeof data.goal === 'object' && !Array.isArray(data.goal)) { goal = data.goal; normGoal(); saveGoal(); }
     if (data.routines && Array.isArray(data.routines.list) && data.routines.list.length) {
       data.routines.list.forEach(function(p) { fillMeta(p.days); });
       store = data.routines;
@@ -5857,7 +6893,7 @@
     }
     activeDay = pickStartDay();
     inSession = false;
-    view = 'log';
+    view = 'today';
   }
   function pullFromSync(opts) {
     opts = opts || {};
@@ -5924,7 +6960,8 @@
     if (sh && !sh.hidden) { var c = sh.querySelector('[data-close]'); if (c) c.click(); else closeSheet(); return true; }
     if (tfullOpen) { closeTimerFull(); return true; }
     if (view === 'log' && inSession) { var b = document.querySelector('[data-back]'); if (b) { b.click(); return true; } }
-    if (view !== 'log') { view = 'log'; render(); window.scrollTo(0, 0); return true; }
+    if (view === 'edit') { view = 'data'; render(); window.scrollTo(0, 0); return true; }
+    if (view !== 'today') { view = 'today'; render(); window.scrollTo(0, 0); return true; }
     return false;
   };
   // Coming back to the app: refresh the timer; if a new version was published meanwhile, reload

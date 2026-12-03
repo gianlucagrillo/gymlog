@@ -256,6 +256,31 @@ long side 2000 px); the list is in `body.reports` ({ date, path, at }) of the sy
 Tap a report to view it or delete it (removed from the repo too). Needs sync; nothing goes to the
 public repo.
 
+v59: the app is built around a 6-month goal — 75 kg at ≤9% body fat by Sun 13 Jun 2027.
+- **Today** (new first tab) says what to do today: the phase and what it means, a "get ready" list
+  before the start, the morning weigh-in (plus the scale's body fat) and sleep, training or rest
+  day, the day's calories and protein / carbs / fat, steps and water targets, creatine, bedtime,
+  Sunday checks (waist, neck, scale report, monthly photos), "close the day" (how eating went,
+  energy, hunger), what's coming and a tip. "I'm sick today" turns a day into a maintenance day and
+  leaves its weigh-in out of the trend.
+- **Setup** (10 short steps, Settings → Plan setup): body, goal and start date, work and steps,
+  sleep, eating habits, foods avoided, drinks and eating out, supplements, dates until June (big
+  meals become flex days, trips maintenance days), measuring tools.
+- **Plan** (Progress → Plan): goal and current estimate (trend weight, body fat from scale +
+  Navy tape formula or DEXA, lean mass, on track / ahead / behind), the 26-week timeline
+  (baseline week, fat loss 8 wk, diet break, fat loss 8 wk, diet break, final 8 wk — a cut to 9% or
+  a lean build at ~12%, decided at the week-5 checkpoint), today's numbers and how they're worked
+  out, milestones, the checks and their cadence, and the dates.
+- Engine: smoothed weight trend (15% per weigh-in), Mifflin-St Jeor (averaged with Katch-McArdle
+  when body fat is known) × job factor + steps + training; from week 3 corrected by intake vs
+  trend (7,700 kcal/kg). Cut days = maintenance − the phase's rate (0.6 → 0.5 → 0.45 %/week, slower
+  under 13% / 11%), training days +100 kcal, rest days −130; flex days maintenance +400 with half
+  the cost spread over the week. Protein 2 g/kg, fat 27% of calories, carbs the rest; steps =
+  average + 2,000 (8–11k), +2,000 on rest days; water 35 ml/kg (+0.5 L on training days).
+- Navigation: Today · Workout · Progress · Settings; the routine editor moved to Settings → Routine.
+  Body measurements gain the neck; Today's weigh-ins feed the bodyweight chart.
+- Synced as `goal` in `data.json` (setup answers, daily log, dates, DEXA, adjustments).
+
 The details below describe the features, which are unchanged.
 
 ## What it does
