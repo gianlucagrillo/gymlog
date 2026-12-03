@@ -248,6 +248,14 @@ sessions logged without reps are ignored; goblet squat, Bulgarian split squat an
 2 kg dumbbell steps. Assisted pull-ups are logged as kilos of assistance: less is progress, and the
 coach and PRs read it that way (load = bodyweight from Body, or 75 kg, minus the assistance).
 
+v57: Upper B can show a personal photo kept in the private data repo (see the photo credits above).
+
+v58: Body → Scale reports. "Upload scale report" takes the screenshot from the scale's app (e.g.
+FitDays) and saves it to the private data repo under `reports/` (files over 3 MB are re-encoded,
+long side 2000 px); the list is in `body.reports` ({ date, path, at }) of the synced `data.json`.
+Tap a report to view it or delete it (removed from the repo too). Needs sync; nothing goes to the
+public repo.
+
 The details below describe the features, which are unchanged.
 
 ## What it does

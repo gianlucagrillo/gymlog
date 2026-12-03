@@ -1454,13 +1454,15 @@
   }
 
   // ---------- body: measurements and protein (synced); progress photos live in IndexedDB only ----------
-  // body = { measures: [{ date, weight, waist, shoulders, chest, arm, thigh }], protein: { 'YYYY-MM-DD': grams } }
+  // body = { measures: [{ date, weight, waist, shoulders, chest, arm, thigh }], protein: { 'YYYY-MM-DD': grams },
+  //          reports: [{ date, path, at }] } — reports are scale screenshots stored in the private data repo
   var BODY_KEY = 'gymlog-body-v1';
   var body = readJSON(BODY_KEY, {});
   function normBody() {
     if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
     if (!Array.isArray(body.measures)) body.measures = [];
     if (!body.protein || typeof body.protein !== 'object' || Array.isArray(body.protein)) body.protein = {};
+    if (!Array.isArray(body.reports)) body.reports = [];
   }
   normBody();
   function saveBody() {
@@ -5133,6 +5135,16 @@
         '<div class="chartbox glass">' + (chart || '<p class="hint" style="margin:0;">One more measurement and the trend shows up here. Every 1–2 weeks is plenty.</p>') + '</div>';
     }
 
+    h += '<div class="sech2"><span>Scale reports</span><span>private repo only</span></div>';
+    var reps = body.reports.slice().sort(function(a, b) { return String(b.at || b.date).localeCompare(String(a.at || a.date)); });
+    if (reps.length) {
+      h += '<div class="glist glass">' + reps.slice(0, 8).map(function(r) {
+        return '<div class="gli" data-report="' + esc(r.path) + '"><div class="m"><b>' + fmtDate(r.date) + '</b><small>Scale report · tap to view</small></div>' + CHEV_R + '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<label class="addph">' + (reportBusy ? 'Uploading…' : '＋ Upload scale report') + '<input type="file" accept="image/*" id="report-in" hidden' + (reportBusy ? ' disabled' : '') + '></label>' +
+      '<p class="hint" style="margin:8px 6px 0;">The screenshot from your scale\'s app (e.g. FitDays). It goes to your private data repo, where Scout can read it — never to the public app. Needs sync.</p>';
+
     h += '<div class="sech2"><span>Progress photos</span><span>stay on this phone</span></div>' +
       '<div class="seg glass sm">' + [['front', 'Front'], ['side', 'Side'], ['back', 'Back']].map(function(p) {
         return '<button class="' + (photoPose === p[0] ? 'on' : '') + '" data-pose="' + p[0] + '">' + p[1] + '</button>';
@@ -5167,7 +5179,112 @@
       inp.value = '';
       addPhoto(f, photoPose).then(paintPhotos, function() { alert('Could not save the photo.'); });
     });
+    var rin = document.getElementById('report-in');
+    if (rin) rin.addEventListener('change', function() {
+      var f = rin.files && rin.files[0];
+      rin.value = '';
+      if (f) uploadReport(f);
+    });
+    root.querySelectorAll('[data-report]').forEach(function(b) {
+      b.addEventListener('click', function() { openReport(b.getAttribute('data-report')); });
+    });
     paintPhotos();
+  }
+
+  // ---------- scale reports: image files in the private data repo, listed in body.reports ----------
+  var reportBusy = false;
+  function repoFileUrl(path) { return 'https://api.github.com/repos/' + sync.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/'); }
+  function fileB64(blob) {
+    return new Promise(function(res, rej) {
+      var r = new FileReader();
+      r.onload = function() { res(String(r.result).split(',')[1] || ''); };
+      r.onerror = function() { rej(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  // very large photos are re-encoded (long side 2000 px) so they stay small enough for the GitHub API
+  function shrinkImage(file) {
+    if (file.size <= 3000000 || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function(bmp) {
+      var k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function(res) { c.toBlob(function(b) { res(b || file); }, 'image/jpeg', 0.9); });
+    }).catch(function() { return file; });
+  }
+  function uploadReport(file) {
+    if (!syncOn()) { alert('Set up sync first (Data tab): the report is saved to your private data repo.'); return; }
+    if (!navigator.onLine) { alert('You are offline. Try again when you have a connection.'); return; }
+    var now = new Date(), p2 = function(n) { return (n < 10 ? '0' : '') + n; };
+    var date = todayStr();
+    reportBusy = true;
+    render();
+    shrinkImage(file).then(function(img) {
+      var ext = img.type === 'image/png' ? 'png' : img.type === 'image/webp' ? 'webp' : 'jpg';
+      var path = 'reports/' + date + '-' + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + '.' + ext;
+      return fileB64(img).then(function(b64) {
+        return fetch(repoFileUrl(path), {
+          method: 'PUT', cache: 'no-store',
+          headers: { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github+json' },
+          body: JSON.stringify({ message: 'Scale report ' + date, content: b64 })
+        });
+      }).then(function(r) {
+        if (!r.ok) throw r.status;
+        body.reports.push({ date: date, path: path, at: now.toISOString() });
+        saveBody();
+        pushSync();
+      });
+    }).then(function() {
+      reportBusy = false;
+      render();
+    }, function(err) {
+      reportBusy = false;
+      render();
+      alert('Upload failed: ' + (typeof err === 'number' ? syncErrText(err) : 'network error') + '.');
+    });
+  }
+  function openReport(path) {
+    var wrap = document.getElementById('sheet');
+    var rec = body.reports.find(function(r) { return r.path === path; }) || { date: todayStr() };
+    wrap.innerHTML = '<div class="sheet-bg" data-close></div><div class="sheet"><div class="sheet-grab"></div>' +
+      '<div class="ex-name">Scale report · ' + fmtDate(rec.date) + '</div>' +
+      '<div id="rep-img" style="margin:12px 0;min-height:120px;border-radius:16px;overflow:hidden;"><p class="hint">Loading…</p></div>' +
+      '<div class="row2"><button class="ghost" data-close>Close</button><button class="ghost" id="rep-del">Delete</button></div></div>';
+    wrap.hidden = false;
+    document.body.style.overflow = 'hidden';
+    wrap.querySelectorAll('[data-close]').forEach(function(el) { el.addEventListener('click', closeSheet); });
+    var box = document.getElementById('rep-img');
+    if (!syncOn() || !navigator.onLine) { box.innerHTML = '<p class="hint">Needs sync and a connection to show it.</p>'; }
+    else {
+      fetch(repoFileUrl(path), { cache: 'no-store', headers: { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github.raw' } })
+        .then(function(r) { if (!r.ok) throw r.status; return r.blob(); })
+        .then(function(b) {
+          if (!document.getElementById('rep-img')) return;
+          var u = URL.createObjectURL(b);
+          box.innerHTML = '<img src="' + u + '" alt="Scale report" style="display:block;width:100%;height:auto;">';
+        }, function(err) { box.innerHTML = '<p class="hint">Could not load it (' + (typeof err === 'number' ? syncErrText(err) : 'network error') + ').</p>'; });
+    }
+    document.getElementById('rep-del').addEventListener('click', function() {
+      if (!confirm('Delete this report from your data repo?')) return;
+      var drop = function() {
+        body.reports = body.reports.filter(function(r) { return r.path !== path; });
+        saveBody();
+        pushSync();
+        closeSheet();
+        render();
+      };
+      if (!syncOn() || !navigator.onLine) { alert('Needs sync and a connection.'); return; }
+      var h = { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github+json' };
+      fetch(repoFileUrl(path), { cache: 'no-store', headers: h })
+        .then(function(r) { if (r.status === 404) return null; if (!r.ok) throw r.status; return r.json(); })
+        .then(function(j) {
+          if (!j) return;
+          return fetch(repoFileUrl(path), { method: 'DELETE', headers: h, body: JSON.stringify({ message: 'Delete scale report ' + rec.date, sha: j.sha }) })
+            .then(function(r) { if (!r.ok) throw r.status; });
+        })
+        .then(drop, function(err) { alert('Delete failed: ' + (typeof err === 'number' ? syncErrText(err) : 'network error') + '.'); });
+    });
   }
 
   function openMeasureSheet(date) {
