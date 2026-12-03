@@ -6022,13 +6022,14 @@
     var from = addDays(gStart(), -7), to = addDays(gStart(), -1);
     var v = Object.keys(goal.days).filter(function(d) { return d >= from && d <= to && goal.days[d].st > 0; }).map(function(d) { return goal.days[d].st; });
     if (v.length >= 3) return avg(v);
-    if (goal.health && goal.health.avgSteps && hcHas('steps')) return goal.health.avgSteps;
+    if (goal.health && goal.health.avgSteps) return goal.health.avgSteps;
     return gp().steps || 6000;
   }
   function stepsAdj(d) { return goal.adjust.filter(function(a) { return a.from <= d && a.steps; }).reduce(function(s, a) { return s + a.steps; }, 0); }
+  // your usual + 1,500 (8,000–10,500), 1,000 more on rest days: enough to matter, small enough to keep
   function stepsTarget(d, trainDay) {
-    var t = Math.min(11000, Math.max(8000, r500(baseSteps() + 2000))) + stepsAdj(d);
-    return Math.min(12500, trainDay ? t : t + 2000);
+    var t = Math.min(10500, Math.max(8000, r500(baseSteps() + 1500))) + stepsAdj(d);
+    return Math.min(12000, trainDay ? t : t + 1000);
   }
   function avgStepsTarget(d) { var n = trainDaysPerWeek(); return (n * stepsTarget(d, true) + (7 - n) * stepsTarget(d, false)) / 7; }
   // steps that count for maintenance: what was actually logged in the last 14 days (5+ days), else the target
@@ -6700,7 +6701,7 @@
       '</div><details class="more"><summary>How these are worked out</summary><div>' +
       'Maintenance: Mifflin-St Jeor' + (bfEstimate(t).v != null ? ' averaged with Katch-McArdle (lean mass)' : '') + ' × ' + (JOB[gp().job] || 1.15) + ' for your work, plus 0.0005 kcal per step per kg and ' + trainDaysPerWeek() + ' sessions × 280 kcal a week. ' +
       'From week 3 it is corrected with what you actually eat and how your trend moves (7,700 kcal per kg). Fat loss days take the week\'s rate off maintenance; training days get 100 kcal more (as carbs), rest days 130 less. ' +
-      'Protein 2 g per kg, fat 27% of calories (0.6–1 g per kg), carbs the rest. Steps: your average + 2,000 (8,000–11,000), 2,000 more on rest days.</div></details></div>';
+      'Protein 2 g per kg, fat 27% of calories (0.6–1 g per kg), carbs the rest. Steps: your average + 1,500 (8,000–10,500), 1,000 more on rest days.</div></details></div>';
 
     // milestones
     h += '<div class="gcard glass"><h3>Milestones<em>projected</em></h3><table class="mst"><tr><th>Date</th><th>Weight</th><th>Body fat</th></tr>' +
@@ -6795,7 +6796,8 @@
       if (Object.keys(auto).length) x.auto = auto;
       if (Object.keys(x).length) goal.days[d] = x;
     });
-    var st = Object.keys(days).filter(function(d) { return d < todayStr() && days[d].st > 0; }).map(function(d) { return days[d].st; });
+    // days under 2,000 steps (sick, watch off) would drag the average down
+    var st = Object.keys(days).filter(function(d) { return d < todayStr() && days[d].st >= 2000 && !gGet(d).sick; }).map(function(d) { return days[d].st; });
     if (st.length >= 7) goal.health.avgSteps = Math.round(avg(st));
     goal.health.last = todayStr();
     goal.health.at = new Date().toISOString();

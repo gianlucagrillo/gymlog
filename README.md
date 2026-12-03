@@ -276,7 +276,7 @@ v59: the app is built around a 6-month goal — 75 kg at ≤9% body fat by Sun 1
   trend (7,700 kcal/kg). Cut days = maintenance − the phase's rate (0.6 → 0.5 → 0.45 %/week, slower
   under 13% / 11%), training days +100 kcal, rest days −130; flex days maintenance +400 with half
   the cost spread over the week. Protein 2 g/kg, fat 27% of calories, carbs the rest; steps =
-  average + 2,000 (8–11k), +2,000 on rest days; water 35 ml/kg (+0.5 L on training days).
+  average + 1,500 (8–10.5k), +1,000 on rest days (v62); water 35 ml/kg (+0.5 L on training days).
 - Navigation: Today · Workout · Progress · Settings; the routine editor moved to Settings → Routine.
   Body measurements gain the neck; Today's weigh-ins feed the bodyweight chart.
 - Synced as `goal` in `data.json` (setup answers, daily log, dates, DEXA, adjustments).
