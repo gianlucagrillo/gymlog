@@ -289,6 +289,16 @@ left out, counted on the day you wake up). They fill the daily log (`goal.days[d
 anything typed by hand wins. The steps question in the setup is pre-filled with the 30-day Garmin
 average, which is also the steps baseline until the baseline week has its own.
 
+v62–v63: the setup asks only what the app can't find out. Known values are shown as "already
+known · from …" with a Change link (a changed value becomes yours and stops following the data):
+average steps (Garmin, 30 days, sick or watch-off days under 2,000 left out), sleep per night
+(Garmin), wake-up time on workdays (median of Garmin's main-sleep end, APK build 5+), usual training
+time (median first set of the last workouts), body fat (the scale's recent readings). A step with
+nothing left to ask is skipped (Sleep, usually). Unused questions (commute, sleep quality, coffee)
+are gone. The bedtime tile also says when you've been falling asleep lately. When the app learns a
+new Health Connect field, the next read goes back 30 days again (`goal.health.full`). Step targets:
+average + 1,500 (8–10.5k), +1,000 on rest days.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
