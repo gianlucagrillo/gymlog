@@ -5596,10 +5596,11 @@
         }).join('') + '</div></div>' +
         '<div class="srow">' + tile('drop') + '<div class="m">DEXA results<small>' + (goal.dexa.length ? goal.dexa.map(function(x) { return fmtDate(x.date) + ': ' + x.bf + '%'; }).join(' · ') : 'Overrides the scale and tape for 8 weeks') + '</small></div></div>' +
         '<div class="sbody"><div class="inrow" style="margin-top:0;"><input type="date" id="dx-date" value="' + todayStr() + '" style="flex:1.3;"><input type="number" inputmode="decimal" step="0.1" id="dx-bf" placeholder="fat %"><button class="ghost" id="dx-add">Add</button></div></div>' +
-        '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (!hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
+        '<div class="srow">' + tile('cycle') + '<div class="m">Garmin &amp; FitDays<small>' + (APP && !hcAvail() ? 'Needs the new version of the Android app' : !hcAvail() ? 'In the Android app: steps, sleep, weight and body fat filled in on their own'
           : hcOn() ? 'Connected · ' + (goal.health.granted || []).join(', ') + ' · synced ' + hcAgo() + (goal.health.err ? ' · error: ' + esc(goal.health.err) : '')
           : 'Through Health Connect: steps and sleep from Garmin, weight and body fat from FitDays') + '</small></div>' +
           (hcAvail() ? '<span class="v' + (hcOn() ? ' gtext' : '') + '">' + (hcOn() ? 'On' : 'Off') + '</span>' : '') + '</div>' +
+        (APP && !hcAvail() ? '<div class="sbody"><a class="btn-link" href="' + APK_URL + '"><button style="width:100%;pointer-events:none;">Download the update</button></a></div>' : '') +
         (hcAvail() ? '<div class="sbody"><div style="display:flex;gap:8px;">' + (hcOn() ? '<button id="hc-sync" style="flex:1;">Sync now</button><button class="ghost" id="hc-perm" style="flex:1;">Permissions</button>' : '<button id="hc-perm" style="flex:1;">Connect</button>') + '</div></div>' : '') +
       '</div>' +
       '<div class="grp">Training · ' + esc(plan.name) + '</div>' +
@@ -6809,6 +6810,10 @@
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) < 24 ? Math.round(m / 60) + ' h ago' : fmtDate(goal.health.last);
   }
   function hcCardHtml() {
+    // an older Android app without Health Connect: offer the update
+    if (APP && !hcAvail()) return '<div class="banner glass"><b>Update the app to link Garmin and FitDays</b>' +
+      '<p>This version of the Android app can\'t read Health Connect yet. Install the new one over it — your data stays.</p>' +
+      '<div class="row2"><a class="btn-link" href="' + APK_URL + '" style="flex:1;"><button style="width:100%;pointer-events:none;">Download the update</button></a></div></div>';
     if (!hcAvail() || hcOn() || (goal.health && goal.health.dismissed)) return '';
     var st = hcStatus();
     if (st === 'none') return '';
