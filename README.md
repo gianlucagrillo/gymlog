@@ -337,6 +337,23 @@ v67: meals (decided 3–4 Dec 2026).
 - Maintenance: once Garmin steps are logged (5+ of the last 14 days) the job factor is the desk one
   (1.15), since walking is already counted.
 
+v68: coaching around the plan.
+- Incline walk: once the workout is done and the steps are behind (target − steps − 1,500 for the
+  evening ≥ 1,100), Today and the workout screen offer "N min incline walk, 10% at 5 km/h" (10–25 min)
+  with a Start button. It runs on the rest timer (key `walk`), logs the minutes in `goal.days[d].cw`
+  when it ends (or the minutes done if stopped after 3+), and the maintenance model counts them
+  (~10.5 kcal a minute minus what the steps already credit, averaged over 14 days).
+- Sleep tile: the sleep plan from `plan/food.json` (melatonin 20:30, lights low 22:15, bed when
+  sleepy, up at 07:30 every day).
+- Weekly check-in (Monday and Tuesday): last week's weight change against the aim, workouts, steps,
+  sleep, meals and dinners out, with a few plain notes; this week's budgets.
+- Scout's weekly review: `coach/review.json` in the private repo (`{ date, title, summary, numbers,
+  good, fix, changes }`), shown on Today for a week until "Got it", and always under Plan.
+- Weigh-ins of the three mornings after a flex day are left out of the trend.
+- Training blocks: in block 2 the accessories (third exercise on) start from their first
+  alternative; in block 3 (9% route) they lose one set (never under two).
+- Measurements, the scale report and the monthly photos move from Sunday to Monday morning.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
