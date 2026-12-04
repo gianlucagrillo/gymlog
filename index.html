@@ -6831,7 +6831,8 @@
         '<button id="g-wsave">Save</button></div>';
     }
     var sl = lg.sl, slAuto = lg.auto && lg.auto.sl;
-    h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + round1(sl) + ' h</b>' + (slAuto ? ' · from Garmin' + (sl < 7 ? ' — short: go to bed earlier tonight' : '') : '') : '') + '</p>' + (slAuto ? '' : '<div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
+    var awk = lg.wn != null ? ' · awake ' + (lg.aw || 0) + ' min, ' + lg.wn + (lg.wn === 1 ? ' time' : ' times') : '';
+    h += '<p style="margin-top:14px;">Slept last night' + (sl ? ': <b>' + round1(sl) + ' h</b>' + (slAuto ? ' · from Garmin' + awk + (sl < 7 ? ' — short night: same wake-up time anyway, it resets the clock' : '') : '') : '') + '</p>' + (slAuto ? '' : '<div class="opts r5">' + [5, 6, 6.5, 7, 7.5, 8, 9].map(function(v) {
       return '<button class="' + (sl === v ? 'on' : '') + '" data-sleep="' + v + '">' + (v === 5 ? '≤5' : v === 9 ? '9+' : String(v).replace('.5', '½')) + '</button>';
     }).join('') + '</div>') +
       '<p style="margin-top:12px;"><button class="lnk" data-sick="1">' + (lg.sick ? 'I\'m better — undo sick day' : 'I\'m sick today') + '</button> · <button class="lnk" data-gobody="1">Upload scale report</button></p></div>';
@@ -7343,6 +7344,8 @@
       if (h.wSrc && auto.w) x.wSrc = srcName(h.wSrc);
       // bedtime and wake-up of the main sleep (HH:mm), for the sleep targets
       ['bd', 'wk'].forEach(function(k) { if (h[k] && /^\d\d:\d\d$/.test(h[k])) { if (x[k] !== h[k]) changed++; x[k] = h[k]; auto[k] = 1; } });
+      // night awakenings (APK build 7): minutes awake inside the main sleep and how many times
+      ['aw', 'wn'].forEach(function(k) { if (typeof h[k] === 'number' && h[k] >= 0) { if (x[k] !== h[k]) changed++; x[k] = h[k]; auto[k] = 1; } });
       if (Object.keys(auto).length) x.auto = auto;
       if (Object.keys(x).length) goal.days[d] = x;
     });

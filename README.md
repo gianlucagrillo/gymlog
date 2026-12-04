@@ -354,6 +354,11 @@ v68: coaching around the plan.
   alternative; in block 3 (9% route) they lose one set (never under two).
 - Measurements, the scale report and the monthly photos move from Sunday to Monday morning.
 
+v69: night awakenings. With APK build 7, Health Connect also gives the minutes awake inside the main
+sleep and how many times (`aw`, `wn`), shown next to last night's sleep; a short night now says to
+keep the same wake-up time (the insomnia plan) instead of going to bed earlier. The app update
+re-reads the last 30 days.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
