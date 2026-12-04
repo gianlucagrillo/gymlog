@@ -303,6 +303,20 @@ v65: the 30-day Health Connect re-read also happens after an Android app update
 (`goal.health.full` is now "field version.APK build"), so bedtimes and wake-up times from APK
 build 5+ fill the past month instead of only the days after the update.
 
+v66: training for the goal (decided 3–4 Dec 2026).
+- Obliques: Cable woodchop (alt. Pallof press) closes Lower, Cable side bend (alt. Dumbbell side
+  bend) closes Delts & Arms, 3 sets, reps per side. Leg curl and leg extension go to 2 sets (legs only
+  need to be kept). A one-off change (`prefs.core1204`) applies this to the saved Aesthetic plan.
+- Missed sessions: while the sessions left this week still fit the training days left, they go in
+  routine order; once one has to drop, today gets the most important one (Upper A and B, then Lower
+  and Delts & Arms, legs first if they were skipped last week). On a rest day Today offers the
+  missed session as a make-up day.
+- Short version: "Short on time? 35-minute version" keeps the day's first exercises (whole
+  supersets, at least two) with all their sets, and the day counts as done (`prefs.short`).
+- Planned deloads: the diet-break weeks (8–14 Feb, 12–18 Apr) are deload weeks automatically
+  (~15% lighter); they can be skipped, and no other deload is suggested within 4 weeks of them.
+- Plan: a Training card with the three blocks and these rules.
+
 The details below describe the features, which are unchanged.
 
 ## What it does

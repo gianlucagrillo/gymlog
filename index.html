@@ -1393,16 +1393,18 @@
           A('la_leg_press', 'Leg press', 3, 10, 15, 120)),
         X('day3_romanian_deadlift', 'Romanian deadlift', 'Hamstrings', 3, 8, 10, 150, null,
           A('la_dumbbell_rdl', 'Dumbbell Romanian deadlift', 3, 10, 12, 120)),
-        X('day3_leg_curl', 'Leg curl', 'Hamstrings', 3, 10, 15, 90, null,
-          A('la_lying_leg_curl', 'Lying leg curl', 3, 10, 15, 90)),
-        X('day3_leg_extension', 'Leg extension', 'Quads', 3, 10, 15, 90, null,
-          A('la_goblet_squat', 'Goblet squat', 3, 10, 15, 90)),
+        X('day3_leg_curl', 'Leg curl', 'Hamstrings', 2, 10, 15, 90, null,
+          A('la_lying_leg_curl', 'Lying leg curl', 2, 10, 15, 90)),
+        X('day3_leg_extension', 'Leg extension', 'Quads', 2, 10, 15, 90, null,
+          A('la_goblet_squat', 'Goblet squat', 2, 10, 15, 90)),
         X('day3_standing_calf_raise', 'Standing calf raise', 'Calves', 4, 8, 12, 75, null,
           A('la_single_leg_calf_raise', 'Single-leg dumbbell calf raise', 4, 8, 12, 60),
           A('la_leg_press_calf_raise', 'Leg press calf raise', 4, 10, 15, 60)),
         X('day3_hanging_leg_raise', 'Hanging knee raise', 'Abs', 3, 10, 15, 60, null,
           A('la_reverse_crunch', 'Reverse crunch on bench', 3, 10, 15, 60),
-          A('la_cable_crunch', 'Cable crunch', 3, 10, 15, 60))
+          A('la_cable_crunch', 'Cable crunch', 3, 10, 15, 60)),
+        X('la_cable_woodchop', 'Cable woodchop', 'Abs', 3, 12, 15, 60, null,
+          A('la_pallof_press', 'Pallof press', 3, 10, 12, 60))
       ]},
       { id: 'ub', label: 'Upper B', exercises: [
         X('day5_incline_smith_machine_press', 'Incline barbell press', 'Chest', 3, 6, 10, 150, null,
@@ -1438,10 +1440,19 @@
         X('day2_dumbbell_hammer_curl', 'Dumbbell hammer curl', 'Biceps', 3, 10, 15, 75, 'B',
           A('da_rope_hammer_curl', 'Cable rope hammer curl', 3, 10, 15, 75)),
         X('day4_overhead_dumbbell_triceps_extension', 'Overhead dumbbell triceps extension', 'Triceps', 3, 10, 15, 75, 'B',
-          A('day4_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75))
+          A('day4_overhead_cable_triceps_extension', 'Overhead cable triceps extension', 3, 10, 15, 75)),
+        X('da_cable_side_bend', 'Cable side bend', 'Abs', 3, 12, 20, 60, null,
+          A('da_dumbbell_side_bend', 'Dumbbell side bend', 3, 12, 20, 60))
       ]}
     ];
   }
+  // Side-of-the-waist work (Gianluca, 4 Dec 2026): his concern is too little muscle on the obliques,
+  // so one rotation and one side-bend exercise a week, moderate loads, reps counted per side.
+  // Legs only need to be kept, so leg curl and leg extension drop to 2 sets.
+  var CORE_1204 = {
+    la: { name: 'Cable woodchop', id: 'la_cable_woodchop', alt: { id: 'la_pallof_press', name: 'Pallof press', repMin: 10, repMax: 12 }, repMin: 12, repMax: 15 },
+    da: { name: 'Cable side bend', id: 'da_cable_side_bend', alt: { id: 'da_dumbbell_side_bend', name: 'Dumbbell side bend', repMin: 12, repMax: 20 }, repMin: 12, repMax: 20 }
+  };
 
   var TEMPLATES = [
     { id: 'aesthetic', name: 'Aesthetic', build: aestheticRoutine,
@@ -1889,8 +1900,8 @@
 
   // ---------- which day to open on ----------
   // Open the day you trained today, or else the one after the last day you trained.
-  // The rotation restarts every Monday: today gets the first day of the routine not trained yet this week
-  // (skipped days are dropped, not carried over); once every day is done it keeps rotating.
+  // The rotation restarts every Monday: today gets the first day of the routine not trained yet this week,
+  // or the most important one when they no longer all fit (pickOpen); once every day is done it keeps rotating.
   function trainedThisWeek(day) {
     var mon = mondayOf(todayStr());
     return day.exercises.some(function(ex) {
@@ -1902,8 +1913,8 @@
     for (var k in entries) (entries[k] || []).forEach(function(s) { if (!lastDate || s.date > lastDate) lastDate = s.date; });
     if (!lastDate) return routine[0].id;
     if (lastDate !== todayStr()) {
-      var open = routine.find(function(d) { return !trainedThisWeek(d); });
-      if (open) return open.id;
+      var open = routine.filter(function(d) { return !trainedThisWeek(d); });
+      if (open.length) return pickOpen(open, todayStr()).id;
     }
 
     var idx = -1, bestHits = 0;
@@ -1916,6 +1927,65 @@
     if (idx < 0) return routine[0].id;
     if (lastDate === todayStr()) return routine[idx].id;
     return routine[(idx + 1) % routine.length].id;
+  }
+
+  // ---------- missed sessions (Gianluca, 3 Dec 2026) ----------
+  // Training days left this week from `date` (rest days don't count). While every session not done
+  // yet still fits, they go in routine order; once one has to drop, today gets the most important
+  // one: the two upper days first, then legs and Delts & Arms, with legs ahead if they were skipped
+  // last week (never two weeks in a row). A missed session can be made up on a rest day.
+  function slotsFrom(date) {
+    var rest = restDaysOf(activePlan()), end = addDays(mondayOf(date), 6), n = 0;
+    for (var d = date; d <= end; d = addDays(d, 1)) if (rest.indexOf(new Date(d + 'T00:00:00').getDay()) < 0) n++;
+    return n;
+  }
+  function trainedBetween(day, from, to) {
+    return day.exercises.some(function(ex) {
+      return variants(ex).some(function(v) { return (entries[v.id] || []).some(function(s) { return s.date >= from && s.date <= to; }); });
+    });
+  }
+  function byPriority(open) {
+    var ids = routine.map(function(d) { return d.id; });
+    if (['ua', 'ub', 'la', 'da'].some(function(x) { return ids.indexOf(x) < 0; })) return open;
+    var mon = mondayOf(todayStr()), la = routine.find(function(d) { return d.id === 'la'; });
+    var legsFirst = !trainedBetween(la, addDays(mon, -7), addDays(mon, -1));
+    var order = ['ua', 'ub'].concat(legsFirst ? ['la', 'da'] : ['da', 'la']);
+    return open.slice().sort(function(a, b) {
+      var x = order.indexOf(a.id), y = order.indexOf(b.id);
+      return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);
+    });
+  }
+  function pickOpen(open, date) {
+    return open.length > slotsFrom(date) ? byPriority(open)[0] : open[0];
+  }
+  // a session to make up today: a rest day, and more sessions left than training days this week
+  function makeUpDay(date) {
+    if (restDaysOf(activePlan()).indexOf(new Date(date + 'T00:00:00').getDay()) < 0) return null;
+    var open = routine.filter(function(d) { return !trainedThisWeek(d) && !trainedBetween(d, date, date); });
+    return open.length > slotsFrom(date) ? byPriority(open)[0] : null;
+  }
+  // Short version (~35 min): today's day keeps its first exercises — whole supersets, at least two —
+  // with all their sets, and counts as done once those are. prefs.short = { date, day }.
+  function shortOn(dayId, date) { var s = prefs && prefs.short; return !!(s && s.date === (date || todayStr()) && s.day === dayId); }
+  function setShort(dayId, on) {
+    prefs.short = on ? { date: todayStr(), day: dayId } : null;
+    savePrefs();
+    vib(10);
+    render();
+  }
+  function shortCut(d) {
+    var keep = [], seen = {};
+    for (var i = 0; i < d.exercises.length; i++) {
+      var e = d.exercises[i];
+      if (seen[e.id]) continue;
+      var g = ssGroup(d, e), trial = keep.concat(g);
+      if (keep.length >= 2 && estimateMin({ exercises: trial }) > 35) break;
+      g.forEach(function(x) { seen[x.id] = 1; });
+      keep = trial;
+    }
+    d.exercises = keep;
+    d.short = true;
+    return d;
   }
 
   // ---------- backup health ----------
@@ -2216,7 +2286,7 @@
     for (var k in day) d[k] = day[k];
     var t = date || todayStr();
     d.exercises = day.exercises.map(function(e) { return effEx(e, t); });
-    return d;
+    return shortOn(day.id, t) ? shortCut(d) : d;
   }
   // main + alternatives, whichever of them is passed in
   function variants(ex) {
@@ -3497,7 +3567,7 @@
   function eqOf(name) {
     var n = String(name).toLowerCase();
     if (/dumbbell|goblet|bulgarian|lunge/.test(n)) return 'db';
-    if (/cable|pulldown|pushdown|rope|crossover/.test(n)) return 'cb';
+    if (/cable|pulldown|pushdown|rope|crossover|pallof|woodchop/.test(n)) return 'cb';
     if (/smith|machine|leg press|leg curl|leg extension|pec deck|hack squat|calf raise|low row/.test(n)) return 'mc';
     if (/barbell|ez-bar|squat|deadlift|bench press|romanian/.test(n)) return 'bb';
     if (/pull-up|chin-up|hanging|crunch|push-up|dip|plank|knee raise/.test(n)) return 'bw';
@@ -3546,7 +3616,7 @@
       } else if (isRest) {
         c.cls = 'rest'; c.sub = 'rest';
       } else if (n) {
-        if (queue.length) { var q = queue.shift(); cursor = routine.indexOf(q); }
+        if (queue.length) { var q = pickOpen(queue, date); queue.splice(queue.indexOf(q), 1); cursor = routine.indexOf(q); }
         else cursor = (cursor + 1 + n) % n;
         c.sub = abbr(routine[cursor].label); c.day = routine[cursor].id;
       }
@@ -3656,9 +3726,8 @@
     }
     var latest = pool[pool.length - 1];
     var gap = dayGap(latest.date, today);
-    // strength trend in any rep range, leaving out the lighter deload week
-    var dl = prefs.deload;
-    var trend = pool.filter(function(s) { return sessE(s, bar) > 0 && !(dl && dl.from <= s.date && s.date <= dl.to); });
+    // strength trend in any rep range, leaving out the lighter deload weeks
+    var trend = pool.filter(function(s) { return sessE(s, bar) > 0 && !deloadRange(s.date); });
     var near = pool.filter(function(s) { return Math.abs((s.lo + s.hi) / 2 - (lo + hi) / 2) <= 2; });
     if (!near.length) {
       // only done in another rep range so far: carry the strength over through the estimated 1RM
@@ -3770,7 +3839,18 @@
   }
   // how close to failure to train: heavy compounds leave a rep or two, isolation goes to the limit
   function rirAim(ex) { return eqOf(ex.name) === 'bb' || ex.restSec >= 150 ? '1–2' : '0–1'; }
-  function deloadOn() { var d = prefs.deload, t = todayStr(); return !!(d && d.from <= t && t <= d.to); }
+  function deloadOn() { return !!deloadRange(todayStr()); }
+  // Planned deloads: the two diet-break weeks of the goal plan, 8–14 Feb and 12–18 Apr (Gianluca,
+  // 3 Dec 2026). A deload started by hand (prefs.deload) wins; a planned one can be skipped.
+  function goalDeloads() {
+    var s = gStart();
+    return [[56, 62], [119, 125]].map(function(r) { return { from: addDays(s, r[0]), to: addDays(s, r[1]), planned: true }; });
+  }
+  function deloadRange(t) {
+    var d = prefs.deload;
+    if (d && d.from <= t && t <= d.to) return d;
+    return goalDeloads().find(function(r) { return r.from <= t && t <= r.to && prefs.deloadSkip !== r.from; }) || null;
+  }
   // Grip and position, so every session is done the same way and the weights stay comparable.
   // Keyed by exercise name; the user's own notes are separate (ex.note).
   var SETUP = {
@@ -3828,7 +3908,11 @@
     'seated calf raise': 'Balls of the feet on the edge · full stretch at the bottom, pause 1 s',
     'leg press calf raise': 'Balls of the feet on the bottom edge of the platform · full stretch',
     'single-leg dumbbell calf raise': 'Dumbbell in the same-side hand · step edge, full stretch',
-    'cable crunch': 'Rope behind your head, kneeling · curl the elbows to the knees'
+    'cable crunch': 'Rope behind your head, kneeling · curl the elbows to the knees',
+    'cable woodchop': 'Cable at shoulder height, stand side-on · arms long, turn from the hips down to the opposite knee · reps are per side',
+    'pallof press': 'Cable at chest height, stand side-on · press straight out, hold 2 s, don\'t let it turn you · reps are per side',
+    'cable side bend': 'D-handle on the low pulley, stand side-on · bend toward the cable, come up a little past straight · reps are per side',
+    'dumbbell side bend': 'Dumbbell in one hand · bend down slowly, come up a little past straight · reps are per side'
   };
   function setupOf(ex) { return SETUP[movementKey(ex.name)] || ''; }
   // Barbell lifts are logged as plates only (Gianluca, 19 Nov 2026): the weight typed is what's loaded,
@@ -3876,12 +3960,15 @@
     }
     var pct = sp.total ? sp.done / sp.total * 100 : 0;
     var heroPh = photosOn() && day.exercises.length;
+    var shortLn = complete || !day.exercises.length ? '' : '<p style="margin:10px 0 0;font-size:12.5px;color:var(--t2);position:relative;">' + (day.short
+      ? 'Short version · ≈' + estimateMin(day) + ' min · <button class="lnk" data-short="off">Full workout</button>'
+      : '<button class="lnk" data-short="on">Short on time? 35-minute version</button>') + '</p>';
     // the landing page is just the workout card: the exercises appear once the workout starts
     h += '<div class="hero2 glass solo' + (heroPh ? ' hph' : '') + '">' + (heroPh ? photoBg(dayPhoto(day), 55) : '') +
       '<button class="hero-day" data-daypick="1"><span class="ttl">' + esc(day.label) + '</span>' + CHEV_D + '</button>' +
       '<div class="meta">' + meta + '</div>' +
       '<div class="ring">' + ringSvg(pct, 56, 2.5) + '<b>' + sp.done + '/' + sp.total + '</b></div>' +
-      cta +
+      cta + shortLn +
     '</div>';
     h += deloadBannerHtml();
     if (!SHOW_TODAY_LIST) return h;
@@ -3939,14 +4026,16 @@
   // Deload: suggested when 3+ exercises of the routine have plateaued, or in the last week of a
   // training cycle; not again within 4 weeks of the previous one.
   function deloadBannerHtml() {
-    var t = todayStr();
-    if (deloadOn()) {
-      return '<div class="banner glass"><b>Deload week · until ' + fmtDate(prefs.deload.to) + '</b>' +
-        '<p>Every exercise suggests about 15% less weight and stopping with 3+ reps left. Same exercises, easier effort: joints and nervous system recover, strength comes back higher.</p>' +
-        '<div class="row2"><button class="ghost" data-deload="end">End deload now</button></div></div>';
+    var t = todayStr(), dr = deloadRange(t);
+    if (dr) {
+      return '<div class="banner glass"><b>' + (dr.planned ? 'Planned deload week' : 'Deload week') + ' · until ' + fmtDate(dr.to) + '</b>' +
+        '<p>' + (dr.planned ? 'The diet-break week of your plan: eat at maintenance, train lighter. ' : '') + 'Every exercise suggests about 15% less weight and stopping with 3+ reps left. Same exercises, easier effort: joints and nervous system recover, strength comes back higher.</p>' +
+        '<div class="row2"><button class="ghost" data-deload="end">' + (dr.planned ? 'Train normally this week' : 'End deload now') + '</button></div></div>';
     }
     if (prefs.deloadSnooze && prefs.deloadSnooze >= t) return '';
     if (prefs.deload && addDays(prefs.deload.to, 28) > t) return '';
+    // no extra deload within four weeks of a planned one, before or after
+    if (goalDeloads().some(function(r) { return addDays(r.to, 28) > t && addDays(r.from, -28) < t; })) return '';
     var mv = movements(), stalled = [];
     routine.forEach(function(d) {
       d.exercises.forEach(function(e) {
@@ -4451,6 +4540,9 @@
         enter(next.id);
       });
     });
+    root.querySelectorAll('[data-short]').forEach(function(el) {
+      el.addEventListener('click', function(e) { e.stopPropagation(); setShort(day.id, el.getAttribute('data-short') === 'on'); });
+    });
     root.querySelectorAll('[data-more]').forEach(function(el) {
       el.addEventListener('click', function(e) { e.stopPropagation(); openMoreSheet(el.getAttribute('data-more')); });
     });
@@ -4460,7 +4552,11 @@
         var a = b.getAttribute('data-deload'), t = todayStr();
         if (a === 'start') prefs.deload = { from: t, to: addDays(t, 6) };
         else if (a === 'snooze') prefs.deloadSnooze = addDays(t, 7);
-        else if (a === 'end' && prefs.deload) prefs.deload.to = addDays(t, -1);
+        else if (a === 'end') {
+          var dr = deloadRange(t);
+          if (dr && dr.planned) prefs.deloadSkip = dr.from;
+          else if (prefs.deload) prefs.deload.to = addDays(t, -1);
+        }
         savePrefs();
         render();
       });
@@ -6568,6 +6664,11 @@
     if (dayIdx(t) < 0 && !goal.ready.well) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Not until you\'re well</div><p>Training while dehydrated and run down costs more than it gives. Once you\'ve felt fine for a day or two, tick "Fully recovered" above and your next workout shows up here.</p></div>';
     var day = todaysWorkoutDay(t), trained = Object.keys(entries).some(function(k) { return loggedOn(k, t); });
     if (!dt.train || !day) {
+      var mk = !trained && makeUpDay(t);
+      if (mk) return h + '<div class="pt" style="font-size:19px;font-weight:700;">Make-up day: ' + esc(mk.label) + '</div>' +
+        '<p>You missed it this week and the training days left can\'t fit it. If you can, do it today' + (mk.id === 'ua' || mk.id === 'ub' ? ': upper days are the ones that keep the muscle you want.' : '; otherwise it simply drops this week.') + '</p>' +
+        '<button class="cta" data-gotrain="1">Do ' + esc(mk.label) + ' today ' + ARROW + '</button>' +
+        '<p style="margin-top:10px;"><button class="lnk" data-short="on" data-short-day="' + esc(mk.id) + '">Short on time? 35-minute version</button></p></div>';
       return h + '<div class="pt" style="font-size:19px;font-weight:700;">Rest day</div><p>Recovery is where the muscle is kept. Walk instead: <b>' + fmtK(dt.steps) + ' steps</b> — a 30–45 minute walk covers most of it. 10 minutes of stretching if you feel stiff.</p>' +
         '<p><button class="lnk" data-gotrain="1">Train anyway</button></p></div>';
     }
@@ -6579,7 +6680,9 @@
       '<p style="margin-top:2px;">' + day.exercises.length + ' exercises · ' + sp.total + ' sets · ≈' + estimateMin(day) + ' min' + (pf('trainAt') ? ' · ' + esc(pf('trainAt')) : '') + '</p></div>' +
       '<div style="position:relative;width:52px;height:52px;flex:0 0 auto;">' + ringSvg(sp.total ? sp.done / sp.total * 100 : 0, 52, 2.5) + '<b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:500;color:var(--t2);">' + sp.done + '/' + sp.total + '</b></div></div>' +
       '<p>' + esc(note) + '</p>' +
-      '<button class="cta" data-gotrain="1">' + (done ? 'View workout' : trained || prog.started ? 'Continue workout' : 'Open workout') + ' ' + ARROW + '</button></div>';
+      '<button class="cta" data-gotrain="1">' + (done ? 'View workout' : trained || prog.started ? 'Continue workout' : 'Open workout') + ' ' + ARROW + '</button>' +
+      (done ? '' : '<p style="margin-top:10px;">' + (day.short ? 'Short version: the first ' + day.exercises.length + ' exercises with all their sets — it counts as done. <button class="lnk" data-short="off" data-short-day="' + esc(day.id) + '">Full workout</button>'
+        : '<button class="lnk" data-short="on" data-short-day="' + esc(day.id) + '">Short on time? 35-minute version</button>') + '</p>') + '</div>';
     return h;
   }
   function foodCardHtml(t, dt, lg) {
@@ -6705,6 +6808,7 @@
     on('[data-gobody]', function() { view = 'strength'; progTab = 'body'; render(); window.scrollTo(0, 0); });
     on('[data-measure-now]', function() { openMeasureSheet(t); });
     on('[data-gotrain]', function() { view = 'log'; activeDay = pickStartDay(); render(); window.scrollTo(0, 0); });
+    on('[data-short]', function(b) { setShort(b.getAttribute('data-short-day'), b.getAttribute('data-short') === 'on'); });
     on('[data-water]', function(b) { var v = Math.max(0, Math.round(((gGet(t).wa || 0) + parseFloat(b.getAttribute('data-water'))) * 4) / 4); gSet(t, 'wa', v || null); render(); });
     on('[data-creat]', function() { gSet(t, 'cr', gGet(t).cr ? null : true); vib(10); render(); });
     on('[data-eat]', function(b) { var v = b.getAttribute('data-eat'); gSet(t, 'eat', gGet(t).eat === v ? null : v); if (v !== 'off') gSet(t, 'kc', null); render(); });
@@ -6756,6 +6860,18 @@
         var cur = p === dt.phase;
         return '<li class="' + (cur ? 'cur' : '') + '"><i class="' + p.kind + '"></i><div><b>' + esc(p.name) + '</b> <span style="color:var(--t3);font-size:11.5px;">' + fmtDate(phaseStart(p)) + '–' + fmtDate(phaseEnd(p)) + '</span><small>' + esc(phaseNote(p)) + '</small></div></li>';
       }).join('') + '</ul></div>';
+
+    // training blocks (Gianluca, 3–4 Dec 2026)
+    var gs = gStart(), blk = function(a, b) { return fmtDate(addDays(gs, a)) + '–' + fmtDate(addDays(gs, b)); };
+    h += '<div class="gcard glass"><h3>Training<em>3 blocks</em></h3><ul class="tasks">' + [
+      ['Block 1 · ' + blk(0, 55), 'Your plan as it is. In a deficit the win is holding or raising the weights.'],
+      ['Deload · ' + blk(56, 62), 'Diet-break week: about 15% lighter, 3+ reps left on every set.'],
+      ['Block 2 · ' + blk(63, 118), 'Same main lifts; the accessories switch to their alternatives.'],
+      ['Deload · ' + blk(119, 125), 'Second diet break, same as the first.'],
+      ['Block 3 · ' + blk(126, 181), 'One set fewer on the accessories, same weights: the deficit is at its hardest here.']
+    ].map(function(x) { return '<li><div><b style="font-weight:600;">' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div></li>'; }).join('') + '</ul>' +
+      '<p>Missed a session: make it up on a rest day. If the week runs out, legs drop first (never two weeks running), then Delts &amp; Arms; the upper days always stay. Short on time: the 35-minute version counts as done. ' +
+      'If the main lifts are down 5% for two weeks, the plan adds food or takes volume off.</p></div>';
 
     // today's numbers
     var tr = dayTargets(nextOf(t, true)), rs = dayTargets(nextOf(t, false)), td = tdeeNow(t);
@@ -7031,6 +7147,31 @@
       if (keep.length !== cp.length) { if (keep.length) entries.day1_flat_machine_chest_press = keep; else delete entries.day1_flat_machine_chest_press; saveEntries(); }
     }
     prefs.fourDay1124 = true;
+    savePrefs();
+  })();
+  // One-off change (4 Dec 2026): oblique work on Lower and Delts & Arms, leg curl and leg extension
+  // down to 2 sets (see CORE_1204). Skips anything already there, so it can't add twice.
+  (function() {
+    if (prefs.core1204) return;
+    var changed = false;
+    store.list.forEach(function(p) {
+      if (p.template !== 'aesthetic') return;
+      var la = p.days.find(function(d) { return d.id === 'la'; }), da = p.days.find(function(d) { return d.id === 'da'; });
+      if (la) la.exercises.forEach(function(e) {
+        if (e.id !== 'day3_leg_curl' && e.id !== 'day3_leg_extension') return;
+        if (e.sets > 2) { e.sets = 2; changed = true; }
+        (e.alts || []).forEach(function(a) { if (a.sets > 2) { a.sets = 2; changed = true; } });
+      });
+      [[la, CORE_1204.la], [da, CORE_1204.da]].forEach(function(x) {
+        var d = x[0], c = x[1];
+        if (!d || d.exercises.some(function(e) { return e.id === c.id; })) return;
+        d.exercises.push({ id: c.id, name: c.name, muscle: 'Abs', sets: 3, repMin: c.repMin, repMax: c.repMax, restSec: 60, priority: false,
+          alts: [{ id: c.alt.id, name: c.alt.name, sets: 3, repMin: c.alt.repMin, repMax: c.alt.repMax, restSec: 60 }] });
+        changed = true;
+      });
+    });
+    if (changed) { routine = activePlan().days; saveRoutine(); }
+    prefs.core1204 = true;
     savePrefs();
   })();
   activeDay = pickStartDay();
