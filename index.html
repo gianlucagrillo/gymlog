@@ -6783,7 +6783,6 @@
   }
   var READY = [
     ['well', 'Fully recovered', 'Until then: no training, 2.5–3 L of water a day plus rehydration salts, normal meals.'],
-    ['setup', 'Plan set up', 'A few quick questions: what the app can\'t find out on its own.'],
     ['kscale', 'Kitchen scale', 'For exact portions from the first day of the plan (about €10).'],
     ['tape', 'Tape measure', 'Waist and neck every Monday (about €3).'],
     ['creatine', 'Creatine monohydrate', 'Plain creatine monohydrate, 300–500 g pot; 5 g a day from now on.'],
@@ -6810,12 +6809,6 @@
       var on = readyDone(r[0]);
       return '<li class="' + (on ? 'on' : '') + '"><button class="tick' + (on ? ' on' : '') + '" data-ready="' + r[0] + '" aria-label="Done">' + CHECK + '</button><div>' + esc(r[1]) + '<small>' + esc(r[2]) + '</small></div></li>';
     }).join('') + '</ul></div>';
-  }
-  function setupCardHtml() {
-    var st = gp().step || 0, left = shownSteps().filter(function(i) { return i >= st; }).length;
-    return '<div class="banner glass"><b>' + (st ? 'Finish setting up your plan' : 'Set up your plan') + '</b>' +
-      '<p>' + (left ? left + (left === 1 ? ' quick question page' : ' quick question pages') + ' left' : 'Almost done') + ' — only what the app can\'t find out on its own (steps, sleep and training times come from Garmin and your workouts). Calories, meals and every check are worked out from them.</p>' +
-      '<div class="row2"><button data-setup="1">' + (st ? 'Continue' : 'Start setup') + '</button></div></div>';
   }
   function morningCardHtml(t, lg, dt) {
     var ph = dt.phase, prev = trendAt(addDays(t, -1)), h = '<div class="gcard glass"><h3>Morning<em>' + (lg.sick ? 'sick day' : '') + '</em></h3>';
@@ -7110,7 +7103,6 @@
     var h = '<div class="vhead"><div><p class="ov">' + esc(longDate(t)) + '</p><h1 class="ttl">Today</h1></div>' + headChip(t) + '</div>';
     h += phaseCardHtml(t, dt);
     h += reviewCardHtml(t) + weeklyCheckHtml(t);
-    if (!setupDone()) h += setupCardHtml();
     h += hcCardHtml();
     if (dt.phase.id === 'pre' || dt.phase.id === 'base') h += readyCardHtml();
     h += morningCardHtml(t, lg, dt) + sundayTasksHtml(t) + trainCardHtml(t, dt, lg) + mealsCardHtml(t, dt, lg) + habitsHtml(t, dt, lg) + closeDayHtml(t, lg, dt) + upcomingHtml(t) + tipHtml(t, dt);
@@ -7538,6 +7530,26 @@
     });
     if (changed) { routine = activePlan().days; saveRoutine(); }
     prefs.core1204 = true;
+    savePrefs();
+  })();
+  // One-off change (4 Dec 2026): the plan was set up with Scout in chat, so the in-app setup is closed
+  // with what is known — desk job (Garmin counts the walking), ~15% body fat from the scale, creatine and
+  // a kitchen scale at home, the tape on its way, up at 07:30 (sleep plan).
+  (function() {
+    if (prefs.setup1204) return;
+    var p = goal.profile;
+    if (!p.done) {
+      p.done = true;
+      p.job = 'desk';
+      p.bfGuess = 15;
+      p.creatine = 'have';
+      p.kscale = 'have';
+      p.tape = p.tape || 'buy';
+      p.wake = '07:30';
+      delete p.step;
+      saveGoal();
+    }
+    prefs.setup1204 = true;
     savePrefs();
   })();
   activeDay = pickStartDay();

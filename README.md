@@ -359,6 +359,11 @@ sleep and how many times (`aw`, `wn`), shown next to last night's sleep; a short
 keep the same wake-up time (the insomnia plan) instead of going to bed earlier. The app update
 re-reads the last 30 days.
 
+v70: no more in-app setup. The plan was set up with Scout in chat, so the "Set up / Finish setting up
+your plan" banner and the "Plan set up" item of Get ready are gone; a one-off change (`prefs.setup1204`)
+closes the setup with what is known (desk job, ~15% body fat, creatine and kitchen scale at home, tape
+on its way, up at 07:30). Settings → Plan setup still shows the answers.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
