@@ -317,6 +317,26 @@ v66: training for the goal (decided 3–4 Dec 2026).
   (~15% lighter); they can be skipped, and no other deload is suggested within 4 weeks of them.
 - Plan: a Training card with the three blocks and these rules.
 
+v67: meals (decided 3–4 Dec 2026).
+- Today's Meals card replaces the generic food card: breakfast, lunch, snack, dinner and dessert of
+  the day with quantities, kcal and protein, against the day's budget. Monday tuna, Tuesday–Thursday
+  mackerel, Friday lunch out (kebab or Double Whopper); dinners: salmon, pizza at the parents',
+  turkey piadina / protein pasta (alternate weeks, same weeks as Rhythm), baked frittata, cannellini
+  and mackerel; a protein dessert every evening but Tuesday.
+- The plan lives in the private data repo as `plan/food.json` (written by Scout, read with the sync
+  token, cached as `gymlog-food-v1`); the same plan is built in as `FOOD_DEFAULT`. It also carries the
+  flex days (Christmas Eve and New Year's Eve dinners, Christmas Day and New Year's Day free), merged
+  with your own dates by `evList()`.
+- Weekly budget: the same week total, spread as lower weekdays and two high days (+550 kcal),
+  Saturday and Sunday. "Eating out tonight" on a weekday makes that day a high day and takes
+  Saturday's extra (then Sunday's); a third one in a week costs the next three days 150 kcal each. No
+  day under 1,900 kcal (`highDays`, `giveBack`).
+- Weekend lunches and dinners (and a dinner out) are sized with one tap — light, normal, big, sushi —
+  with an optional photo uploaded to `meals/` in the private repo for Scout's Tuesday review
+  (`goal.days[d].ml`, `.ph`). The intake estimate uses the planned meals and these taps.
+- Maintenance: once Garmin steps are logged (5+ of the last 14 days) the job factor is the desk one
+  (1.15), since walking is already counted.
+
 The details below describe the features, which are unchanged.
 
 ## What it does

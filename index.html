@@ -6135,18 +6135,25 @@
     for (var k = from; k <= d; k = addDays(k, 1)) { var s = gGet(k).st; if (s > 0) v.push(s); }
     return v.length >= 5 ? avg(v) : avgStepsTarget(d);
   }
-  // maintenance from the model: BMR × job factor (includes digesting food), plus steps and training
-  function tdeeModel(w, bf, steps) {
-    var jf = JOB[gp().job] || 1.15;
-    return bmrOf(w, bf) * jf + steps * 0.0005 * w + trainDaysPerWeek() * 280 / 7;
+  // maintenance from the model: BMR × job factor (includes digesting food), plus steps and training.
+  // Once the steps are measured (Garmin) the job factor is the desk one: walking is already counted.
+  function stepsMeasured(d) {
+    var from = addDays(d, -13), n = 0;
+    for (var k = from; k <= d; k = addDays(k, 1)) if (gGet(k).st > 0) n++;
+    return n >= 5;
   }
-  // what was eaten, as best known: the day's target when on plan, more when not
+  function jobFactor(d) { return stepsMeasured(d || todayStr()) ? 1.15 : JOB[gp().job] || 1.15; }
+  function tdeeModel(w, bf, steps, d) {
+    return bmrOf(w, bf) * jobFactor(d) + steps * 0.0005 * w + trainDaysPerWeek() * 280 / 7;
+  }
+  // what was eaten, as best known: the planned meals when on plan (weekend meals and dinners out as sized
+  // with one tap), more when not; a total typed in wins
   function intakeOn(d) {
-    var x = gGet(d);
-    if (x.sick || !x.eat) return null;
+    var x = gGet(d), taps = x.ml && Object.keys(x.ml).length;
+    if (x.sick || (!x.eat && !taps)) return null;
     if (x.kc > 0) return x.kc;
-    var k = dayTargets(d, true).kcal;
-    return x.eat === 'plan' ? k : x.eat === 'over' ? k + 300 : k + 800;
+    var k = dayIdx(d) >= 0 ? planKcal(d) : dayTargets(d, true).kcal;
+    return x.eat === 'over' ? k + 300 : x.eat === 'off' ? k + 800 : k;
   }
   // measured maintenance: average intake minus what the trend says was stored or burned (7,700 kcal per kg);
   // needs 10+ days of intake and a weight slope over the last 21 days
@@ -6160,7 +6167,7 @@
   function tdeeNow(d) {
     d = d || todayStr();
     var w = curWeight(d), bf = bfEstimate(d).v;
-    var model = tdeeModel(w, bf, stepsForTdee(d));
+    var model = tdeeModel(w, bf, stepsForTdee(d), d);
     var obs = dayIdx(d) >= 14 ? tdeeObserved(addDays(d, -1)) : null;
     if (!obs) return { v: model, model: model, obs: null };
     var a = Math.min(0.8, obs.n / 28);
@@ -6169,20 +6176,134 @@
   function kcalAdj(d) { return goal.adjust.filter(function(a) { return a.from <= d && a.kcal; }).reduce(function(s, a) { return s + a.kcal; }, 0); }
 
   // ---------- events ----------
-  function eventsOn(d) { return goal.events.filter(function(e) { return e.date <= d && (e.to || e.date) >= d; }); }
+  // your own dates plus the flex days of the meal plan (plan/food.json)
+  function evList() {
+    var own = goal.events.filter(function(e) { return !(e.big && (food.flexDays || []).some(function(f) { return f.date === e.date; })); });
+    return own.concat((food.flexDays || []).map(function(f) { return { id: 'plan-' + f.date, date: f.date, kind: 'meal', label: f.label, big: true, plan: true, part: f.part }; }));
+  }
+  function eventsOn(d) { return evList().filter(function(e) { return e.date <= d && (e.to || e.date) >= d; }); }
   function bigEventOn(d) { return eventsOn(d).find(function(e) { return e.big; }) || null; }
   function isTrainDay(d) {
     if (Object.keys(entries).some(function(k) { return loggedOn(k, d); })) return true;
     return restDaysOf(activePlan()).indexOf(new Date(d + 'T00:00:00').getDay()) < 0;
   }
 
+  // ---------- meals (v67, decided with Gianluca 3–4 Dec 2026) ----------
+  // The fixed weekday menu, the Friday lunch out, the weekend frame and the evening dessert. Scout keeps
+  // the live copy in the private data repo (plan/food.json, fetched with the sync token and cached here);
+  // the built-in one below is the same plan, used until that file has been read once.
+  var FOOD_KEY = 'gymlog-food-v1';
+  var FOOD_DEFAULT = {
+    v: 1,
+    breakfast: { name: 'Greek yogurt bowl', kcal: 470, p: 47, items: ['200 g Greek yogurt 0%', '20 g whey isolate', '30 g oats', '10 g peanut butter', '5 g chia', '6 g freeze-dried red currants', '5 g creatine, cinnamon, 50 ml water', '1 apple'] },
+    lunch: {
+      tuna: { name: 'Cannellini and tuna', kcal: 445, p: 64, items: ['240 g cannellini (1 can), rinsed', '3 cans of Nostromo PRO+ tuna', 'About 10 cherry tomatoes'] },
+      mackerel: { name: 'Cannellini and mackerel', kcal: 455, p: 59, items: ['240 g cannellini (1 can), rinsed', '2 cans of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'] },
+      out: { name: 'Lunch out', kcal: 750, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink'] }
+    },
+    lunchByDay: { 1: 'tuna', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
+    snack: {
+      train: { name: 'Before the gym', kcal: 205, p: 1, items: ['40 g dates', '1 apple'] },
+      rest: { name: 'Snack', kcal: 95, p: 0, items: ['1 apple'] }
+    },
+    snackByDay: { 1: 'train', 2: 'rest', 3: 'train', 4: 'train', 5: 'train' },
+    dinners: {
+      salmon: { name: 'Salmon, potatoes and spinach', kcal: 720, p: 60, items: ['250 g salmon fillet, skin-down in a hot pan, ~4 min a side', '200 g potatoes in cubes, 7 min in the microwave', '200 g frozen spinach', 'Lemon, salt, pepper; no oil'] },
+      pizza: { name: 'Pizza at your parents\'', kcal: 1000, p: 50, items: ['Margherita with bresaola and rocket', 'Just the pizza: no starters, bread, dessert or beer'] },
+      piadina: { name: 'Turkey piadina', kcal: 670, p: 53, items: ['2 wholemeal piadelle, 1 min each in a dry pan', '150 g roast turkey breast', 'Rocket and a tomato', 'Sauce: 60 g Greek yogurt, lemon, salt, pepper'] },
+      pasta: { name: 'Protein pasta with turkey', kcal: 580, p: 44, items: ['90 g Barilla Protein+ fusilli', '100 g roast turkey breast, diced', '150 g cherry tomatoes', '10 g olive oil, 10 g Parmesan, basil'] },
+      frittata: { name: 'Baked frittata', kcal: 635, p: 54, items: ['3 eggs + 200 g egg whites', '250 g potatoes, sliced, 6–7 min in the microwave', '200 g frozen spinach', '10 g Parmesan, 5 g oil; oven 180 °C, ~20 min'] },
+      cannellini: { name: 'Cannellini and mackerel', kcal: 455, p: 59, items: ['240 g cannellini (1 can), rinsed', '2 cans of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'] }
+    },
+    // a list alternates week by week (same weeks as Rhythm: counted from Monday 5 Jan 2026)
+    dinnerByDay: { 1: 'salmon', 2: 'pizza', 3: ['piadina', 'pasta'], 4: 'frittata', 5: 'cannellini' },
+    desserts: [
+      { name: 'Müller Dessert Proteico, vanilla', kcal: 150, p: 20 },
+      { name: 'Müller Mousse Proteica, vanilla', kcal: 150, p: 20 },
+      { name: 'HiPRO Pudding, caramel', kcal: 150, p: 20 },
+      { name: 'Milk Pro Crema Dessert, vanilla', kcal: 150, p: 20 },
+      { name: 'Granarolo High Protein Panna Cotta', kcal: 150, p: 20 },
+      { name: 'Baked apple with cinnamon', kcal: 100, p: 0, items: ['1 apple in slices, 3 min in the microwave', 'Cinnamon'] }
+    ],
+    dessertByDay: { 1: 0, 3: 1, 4: 2, 5: 3, 6: 4, 0: 5 },
+    // weekend lunches and dinners are improvised: one tap for the size, a photo if you like
+    sizes: { light: 600, normal: 900, big: 1300, sushi: 850 },
+    outDinner: 1100,
+    weekendExtra: 550, dayFloor: 1900,
+    // flex days decided on 3 Dec 2026 ('dinner': a normal day until a big dinner; 'day': the whole day free)
+    flexDays: [
+      { date: '2026-12-24', label: 'Christmas Eve dinner', part: 'dinner' },
+      { date: '2026-12-25', label: 'Christmas Day', part: 'day' },
+      { date: '2026-12-31', label: 'New Year\'s Eve dinner', part: 'dinner' },
+      { date: '2027-01-01', label: 'New Year\'s Day', part: 'day' }
+    ]
+  };
+  var food = readJSON(FOOD_KEY, null) || FOOD_DEFAULT;
+  function loadFoodPlan() {
+    if (!syncOn() || !navigator.onLine) return;
+    var h = { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github.raw' };
+    if (food.etag) h['If-None-Match'] = food.etag;
+    fetch(repoFileUrl('plan/food.json'), { cache: 'no-store', headers: h }).then(function(r) {
+      if (r.status === 304 || !r.ok) return;
+      var etag = r.headers.get('ETag') || '';
+      return r.json().then(function(j) {
+        if (!j || !j.dinners || !j.breakfast) return;
+        j.etag = etag;
+        food = j;
+        try { localStorage.setItem(FOOD_KEY, JSON.stringify(j)); } catch (e) {}
+        var a = document.activeElement;
+        if (view === 'today' && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) render();
+      });
+    }).catch(function() {});
+  }
+  function wday(d) { return new Date(d + 'T00:00:00').getDay(); }
+  function isWeekend(d) { var w = wday(d); return w === 0 || w === 6; }
+  function weekParity(d) { return ((Math.round(dayDiff('2026-01-05', mondayOf(d)) / 7) % 2) + 2) % 2; }
+  function byDay(map, d) { var v = (map || {})[wday(d)]; return Array.isArray(v) ? v[weekParity(d) % v.length] : v; }
+  function outOn(d) { return goal.events.find(function(e) { return e.kind === 'out' && e.date === d; }) || null; }
+  // the day's meals: { k, label, meal, flex } — flex meals (weekend, dinner out) are sized with one tap
+  function mealsOf(d) {
+    var out = [{ k: 'b', label: 'Breakfast', meal: food.breakfast }], x = gGet(d).ml || {};
+    var sized = function(k) { var s = x[k] || (k === 'd' && outOn(d) ? 'out' : 'normal'); return s === 'out' ? food.outDinner : food.sizes[s] || food.sizes.normal; };
+    if (isWeekend(d)) {
+      out.push({ k: 'l', label: 'Lunch', flex: true, meal: { name: 'Your pick', kcal: sized('l'), p: 35 } });
+      out.push({ k: 'd', label: 'Dinner', flex: true, meal: { name: x.d === 'sushi' ? 'Sushi' : outOn(d) ? 'Dinner out' : 'Your pick', kcal: sized('d'), p: 35 } });
+    } else {
+      var l = food.lunch[byDay(food.lunchByDay, d)], s = food.snack[byDay(food.snackByDay, d)];
+      if (l) out.push({ k: 'l', label: 'Lunch', meal: l });
+      if (s) out.push({ k: 's', label: 'Snack', meal: s });
+      if (outOn(d)) out.push({ k: 'd', label: 'Dinner', flex: true, out: true, meal: { name: 'Dinner out', kcal: sized('d'), p: 40 } });
+      else { var dn = food.dinners[byDay(food.dinnerByDay, d)]; if (dn) out.push({ k: 'd', label: 'Dinner', meal: dn }); }
+    }
+    var di = byDay(food.dessertByDay, d);
+    if (di != null && food.desserts[di]) out.push({ k: 'ds', label: 'Dessert', meal: food.desserts[di] });
+    return out;
+  }
+  function planKcal(d) { return mealsOf(d).reduce(function(a, m) { return a + (m.meal.kcal || 0); }, 0); }
+  function planP(d) { return mealsOf(d).reduce(function(a, m) { return a + (m.meal.p || 0); }, 0); }
+  // Weekly budget (decision of 3 Dec 2026): the same week total, but weekdays lower and Saturday and
+  // Sunday higher (+550). A dinner out on a weekday takes Saturday's extra (then Sunday's): the high
+  // day moves. A third one in a week is over budget: the next three days give back 150 kcal each.
+  function highDays(d) {
+    var mon = mondayOf(d), sat = addDays(mon, 5), sun = addDays(mon, 6), high = [sat, sun], excess = [];
+    goal.events.filter(function(e) { return e.kind === 'out' && e.date >= mon && e.date < sat; })
+      .sort(function(a, b) { return a.date.localeCompare(b.date); })
+      .forEach(function(e, i) { if (i < 2) high.splice(high.indexOf(i === 0 ? sat : sun), 1); else excess.push(e.date); high.push(e.date); });
+    return { high: high, excess: excess };
+  }
+  function giveBack(d) {
+    for (var i = 1; i <= 3; i++) { var p = addDays(d, -i); if (highDays(p).excess.indexOf(p) >= 0) return 150; }
+    return 0;
+  }
+
   // ---------- the day's numbers ----------
-  // cut days: maintenance minus the weekly rate; training days +100 kcal (as carbs), rest days −130, so the
-  // week averages out. A big meal (event) is a flex day at maintenance +400; half of what it costs is
-  // taken back from the other days of that week (max 150 kcal each). Sick days: maintenance, no deficit.
+  // cut days: maintenance minus the weekly rate, spread as lower weekdays and two high days (Saturday and
+  // Sunday, or whichever day you eat out — see highDays). A big meal (event) is a flex day at maintenance
+  // +400; half of what it costs is taken back from the other days of that week (max 150 kcal each).
+  // Sick days: maintenance, no deficit.
   function dayTargets(d, light) {
     var ph = phaseOn(d), x = gGet(d), w = curWeight(d), est = bfEstimate(d), bf = est.v;
-    var tdee = light ? tdeeModel(w, bf, stepsForTdee(d)) : tdeeNow(d).v;
+    var tdee = light ? tdeeModel(w, bf, stepsForTdee(d), d) : tdeeNow(d).v;
     var train = isTrainDay(d), ev = bigEventOn(d), kind = ph.kind, rate = 0, kcal;
     // target body fat reached (with half a point of margin): hold at maintenance; in the final phase of the
     // 9% route, build slowly toward the target weight instead
@@ -6196,7 +6317,12 @@
     else if (ev) kcal = tdee + 400;
     else if (trip) kcal = tdee;
     else if (kind === 'cut' || kind === 'lean') {
-      kcal += train ? 100 : -130;
+      // weekdays lower, the two high days higher, same week total; no day pushed under the floor
+      var fl = food.dayFloor || 1900, ex = food.weekendExtra || 550;
+      var lo = Math.max(fl, kcal - ex * 2 / 7), hi = (7 * kcal - 5 * lo) / 2;
+      if (hi < lo) lo = hi = kcal;
+      kcal = highDays(d).high.indexOf(d) >= 0 ? hi : lo;
+      if (giveBack(d)) kcal = Math.max(fl, kcal - giveBack(d));
       var mon = mondayOf(d), cost = 0, others = 0;
       for (var i = 0; i < 7; i++) { var dd = addDays(mon, i); if (bigEventOn(dd)) cost += tdee + 400 - cutDay; else others++; }
       if (cost > 0 && others) kcal -= Math.min(150, cost / 2 / others);
@@ -6509,7 +6635,7 @@
       var on = goal.events.some(function(e) { return e.date === x[0] && e.big; });
       return '<button class="' + (on ? 'on' : '') + '" data-hol="' + x[0] + '" data-hl="' + esc(x[1]) + '">' + esc(x[1]) + '<br><small style="font-weight:400;opacity:.75;">' + fmtDate(x[0]) + '</small></button>';
     }).join('') + '</div>';
-    var own = goal.events.filter(function(e) { return !HOLIDAYS.some(function(x) { return x[0] === e.date && e.hol; }); }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+    var own = goal.events.filter(function(e) { return e.kind !== 'out' && !HOLIDAYS.some(function(x) { return x[0] === e.date && e.hol; }); }).sort(function(a, b) { return a.date.localeCompare(b.date); });
     h += '<div class="q" style="margin-top:20px;"><span>Your own dates</span><small>Dinners, parties, weddings, trips</small><div class="evl">' + (own.length ? own.map(function(e) {
       return '<div class="ev"><div class="m">' + esc(e.label) + '<small>' + evDate(e) + ' · ' + esc((EV_KINDS.find(function(k) { return k[0] === e.kind; }) || ['', 'Other'])[1]) + '</small></div><button class="ghost" data-evdel="' + e.id + '">Remove</button></div>';
     }).join('') : '<p class="hint" style="margin:6px 0 0;">None yet.</p>') + '</div>' +
@@ -6564,7 +6690,7 @@
           var a = AUTO[x[0]](), v = own(x[0]) ? gp()[x[0]] : a ? a.txt : null;
           return v == null ? '' : '<tr><td>' + x[1] + '<br><small style="color:var(--t3);">' + (own(x[0]) ? 'your answer' : 'from ' + esc(a.src)) + '</small></td><td>' + esc(String(v)) + '</td></tr>';
         }).join('') +
-        '<tr><td>Flex days planned</td><td>' + goal.events.filter(function(e) { return e.big; }).length + '</td></tr>' +
+        '<tr><td>Flex days planned</td><td>' + evList().filter(function(e) { return e.big; }).length + '</td></tr>' +
         '<tr><td>Route decision</td><td>' + fmtDay(routeDecideDate()) + '</td></tr>' +
       '</table><p class="why" style="margin-top:12px;">Change any answer later in Settings → Plan setup.</p>';
   }
@@ -6685,6 +6811,70 @@
         : '<button class="lnk" data-short="on" data-short-day="' + esc(day.id) + '">Short on time? 35-minute version</button>') + '</p>') + '</div>';
     return h;
   }
+  // Today's meals: the fixed weekday menu, the weekend frame (one tap per meal, photo optional), the
+  // movable high day ("Eating out tonight") and tonight's dessert. Recovery, sick, flex and travel days
+  // keep the general advice of foodCardHtml.
+  var mealBusy = '';
+  function mealsCardHtml(t, dt, lg) {
+    var ph = dt.phase;
+    if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) return foodCardHtml(t, dt, lg);
+    var ms = mealsOf(t), planned = planKcal(t), prot = planP(t), base = ph.id === 'base';
+    var room = dt.kcal - planned, x = lg.ml || {}, photos = lg.ph || [];
+    var h = '<div class="gcard glass"><h3>Meals<em>' + (base ? 'practice week' : fmtK(planned) + ' / ' + fmtK(dt.kcal) + ' kcal') + '</em></h3><ul class="tasks">';
+    ms.forEach(function(m) {
+      var meal = m.meal, items = meal.items ? meal.items.join(' · ') : '';
+      h += '<li><div style="width:100%;"><b style="font-weight:600;">' + m.label + ' · ' + esc(meal.name) + '</b>' +
+        ' <span style="color:var(--t3);font-size:12px;">' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + '</span>';
+      if (items) h += '<small>' + esc(items) + '</small>';
+      if (m.flex) {
+        var opts = [['light', 'Light'], ['normal', 'Normal'], ['big', 'Big']];
+        if (m.k === 'd' && !m.out) opts.push(['sushi', 'Sushi']);
+        if (m.out) h += '<small>Up to about <b>' + fmtK(Math.max(0, dt.kcal - (planned - meal.kcal))) + ' kcal</b> for dinner today. Lean protein first, vegetables, no starters or dessert; then tap how it went.</small>';
+        h += '<div class="opts" style="margin-top:8px;">' + opts.map(function(o) {
+          return '<button class="' + (x[m.k] === o[0] ? 'on' : '') + '" data-msize="' + m.k + '" data-v="' + o[0] + '">' + o[1] + '</button>';
+        }).join('') + '</div>';
+        var n = photos.filter(function(p) { return p.m === m.k; }).length;
+        h += '<small style="margin-top:6px;">' + (mealBusy === m.k ? 'Uploading…' : '<label class="lnk" style="cursor:pointer;">' + (n ? 'Photo ✓' + (n > 1 ? ' (' + n + ')' : '') + ' · add another' : 'Add a photo') +
+          '<input type="file" accept="image/*" hidden data-mph="' + m.k + '"></label> — Scout checks it in Tuesday\'s review') +
+          (m.out ? ' · <button class="lnk" data-out="off">Back to the planned dinner</button>' : '') + '</small>';
+      } else if (m.k === 'd' && !isWeekend(t) && meal !== food.dinners.pizza) {
+        h += '<small style="margin-top:6px;"><button class="lnk" data-out="on">Eating out tonight</button> — the extra comes from ' + (highDays(t).high.indexOf(addDays(mondayOf(t), 5)) >= 0 ? 'Saturday' : 'Sunday') + '</small>';
+      }
+      h += '</div></li>';
+    });
+    h += '</ul>';
+    var free = dt.kcal - ms.filter(function(m) { return !m.flex; }).reduce(function(a, m) { return a + m.meal.kcal; }, 0);
+    if (base) h += '<p>Practice week: try the menu as it is. The counting and the weekly budget start on ' + fmtDay(gStart()) + '.</p>';
+    else if (isWeekend(t)) h += '<p>Lunch and dinner together: about <b>' + fmtK(free) + ' kcal</b> — ' + (free >= 2000 ? 'two normal meals' : free >= 1650 ? 'one normal and one light, or a normal meal and sushi' : 'two light meals: ' + (highDays(t).high.indexOf(t) < 0 ? 'this weekend\'s extra went to your dinner out' : 'the week is tight')) + '. Protein first in both.</p>';
+    else if (room > 250) h += '<p>You have about <b>' + fmtK(room) + ' kcal</b> of room today' + (ph.kind === 'maint' ? ' (diet break: maintenance)' : '') + ': add carbs to lunch and dinner (bread, rice, potatoes or fruit).</p>';
+    else if (room < -150) h += '<p>The menu is about <b>' + fmtK(-room) + ' kcal</b> over today\'s budget: skip the dessert' + (-room > 200 ? ' and halve the potatoes or the pasta' : '') + '.</p>';
+    h += '<p style="font-size:11.5px;color:var(--t3);">About ' + prot + ' g of protein (target ' + dt.p + ' g).</p>';
+    return h + '</div>';
+  }
+  function uploadMealPhoto(file, t, m) {
+    if (!syncOn()) { alert('Set up sync first (Data tab): meal photos go to your private data repo.'); return; }
+    if (!navigator.onLine) { alert('You are offline. Try again when you have a connection.'); return; }
+    var now = new Date(), p2 = function(n) { return (n < 10 ? '0' : '') + n; };
+    mealBusy = m;
+    render();
+    shrinkReport(file).then(function(img) {
+      var path = 'meals/' + t + '-' + m + '-' + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds()) + '.' + (img.type === 'image/png' ? 'png' : 'jpg');
+      return fileB64(img).then(function(b64) {
+        return fetch(repoFileUrl(path), {
+          method: 'PUT', cache: 'no-store',
+          headers: { 'Authorization': 'Bearer ' + sync.token, 'Accept': 'application/vnd.github+json' },
+          body: JSON.stringify({ message: 'Meal photo ' + t, content: b64 })
+        });
+      }).then(function(r) {
+        if (!r.ok) throw r.status;
+        gSet(t, 'ph', (gGet(t).ph || []).concat([{ m: m, path: path }]));
+        pushSync();
+      });
+    }).then(function() { mealBusy = ''; render(); }, function(err) {
+      mealBusy = ''; render();
+      alert('Upload failed: ' + (typeof err === 'number' ? syncErrText(err) : 'network error') + '.');
+    });
+  }
   function foodCardHtml(t, dt, lg) {
     var ph = dt.phase, h = '<div class="gcard glass"><h3>Food<em>' + (dt.event ? esc(dt.event.label) + ' · flex day' : dt.sick ? 'maintenance' : dt.trip ? 'travel · maintenance' : dt.train ? 'training day' : 'rest day') + '</em></h3>';
     if (ph.id === 'pre') return h + '<p style="margin-top:0;">Eat normally while you recover — <b>no deficit yet</b>. Drink 2.5–3 litres a day, with rehydration salts until you\'re well. Protein at every meal helps you recover.</p></div>';
@@ -6696,6 +6886,7 @@
         return '<div class="mrow"><span>' + m[0] + '</span><i><u style="width:' + pct + '%"></u></i><b>' + m[1] + ' g</b></div>';
       }).join('') + '</div></div>';
     if (dt.sick) h += '<p>Sick day: eat to maintenance, no deficit. Keep the protein up and drink plenty.</p>';
+    else if (dt.event && dt.event.part === 'day') h += '<p><b>Free day.</b> Three anchors and nothing else to count: the usual breakfast, a 45–60 minute walk, protein at every meal. The rest of the week is already adjusted, and the next three weigh-ins don\'t count.</p>';
     else if (dt.event) h += '<p><b>Flex day.</b> Enjoy it: normal breakfast and a light, high-protein lunch, then the meal without counting. The rest of the week is already adjusted.</p>';
     else if (dt.trip) h += '<p><b>Travel day: maintenance.</b> No deficit while away — protein at every meal, walk a lot, alcohol only with meals.</p>';
     else h += '<p>' + meals + ' meals with about <b>' + pm + ' g of protein</b> each. ' + (dt.train ? 'More carbs today: put most of them in the meals before and after training.' : 'Rest day: a little less, mostly from carbs.') + ' Vegetables at lunch and dinner (400 g+ a day).</p>';
@@ -6743,7 +6934,7 @@
       if (s > t && s <= addDays(t, 21) && p.id !== 'base' && p.id !== 'cut1') out.push([s, p.name + ' starts', p.kind === 'maint' ? 'A week at maintenance.' : '']);
     });
     if (routeDecideDate() > t && routeDecideDate() <= addDays(t, 21)) out.push([routeDecideDate(), 'Checkpoint: route decision', 'Your real numbers decide the last 8 weeks.']);
-    goal.events.forEach(function(e) { if (e.date >= t && e.date <= addDays(t, 21)) out.push([e.date, e.label, e.kind === 'trip' ? 'Days at maintenance.' : e.big ? 'Flex day, already budgeted.' : '']); });
+    evList().forEach(function(e) { if (e.kind !== 'out' && e.date >= t && e.date <= addDays(t, 21)) out.push([e.date, e.label, e.kind === 'trip' ? 'Days at maintenance.' : e.big ? 'Flex day, already budgeted.' : '']); });
     return out.sort(function(a, b) { return a[0].localeCompare(b[0]); }).filter(function(x) { return x[0] >= t; }).slice(0, 4);
   }
   function upcomingHtml(t) {
@@ -6775,7 +6966,7 @@
     if (!setupDone()) h += setupCardHtml();
     h += hcCardHtml();
     if (dt.phase.id === 'pre' || dt.phase.id === 'base') h += readyCardHtml();
-    h += morningCardHtml(t, lg, dt) + sundayTasksHtml(t) + trainCardHtml(t, dt, lg) + foodCardHtml(t, dt, lg) + habitsHtml(t, dt, lg) + closeDayHtml(t, lg, dt) + upcomingHtml(t) + tipHtml(t, dt);
+    h += morningCardHtml(t, lg, dt) + sundayTasksHtml(t) + trainCardHtml(t, dt, lg) + mealsCardHtml(t, dt, lg) + habitsHtml(t, dt, lg) + closeDayHtml(t, lg, dt) + upcomingHtml(t) + tipHtml(t, dt);
     root.innerHTML = h;
     bindToday(root, t);
   }
@@ -6812,6 +7003,21 @@
     on('[data-water]', function(b) { var v = Math.max(0, Math.round(((gGet(t).wa || 0) + parseFloat(b.getAttribute('data-water'))) * 4) / 4); gSet(t, 'wa', v || null); render(); });
     on('[data-creat]', function() { gSet(t, 'cr', gGet(t).cr ? null : true); vib(10); render(); });
     on('[data-eat]', function(b) { var v = b.getAttribute('data-eat'); gSet(t, 'eat', gGet(t).eat === v ? null : v); if (v !== 'off') gSet(t, 'kc', null); render(); });
+    on('[data-msize]', function(b) {
+      var ml = {}, cur = gGet(t).ml || {}, k = b.getAttribute('data-msize'), v = b.getAttribute('data-v');
+      for (var z in cur) ml[z] = cur[z];
+      if (ml[k] === v) delete ml[k]; else ml[k] = v;
+      gSet(t, 'ml', Object.keys(ml).length ? ml : null); vib(10); render();
+    });
+    on('[data-out]', function(b) {
+      goal.events = goal.events.filter(function(e) { return !(e.kind === 'out' && e.date === t); });
+      if (b.getAttribute('data-out') === 'on') goal.events.push({ id: uid('out'), date: t, kind: 'out', label: 'Dinner out' });
+      else { var ml = gGet(t).ml; if (ml && ml.d) { delete ml.d; gSet(t, 'ml', Object.keys(ml).length ? ml : null); } }
+      saveGoal(); vib(10); render();
+    });
+    root.querySelectorAll('input[data-mph]').forEach(function(inp) {
+      inp.addEventListener('change', function() { var f = inp.files && inp.files[0]; inp.value = ''; if (f) uploadMealPhoto(f, t, inp.getAttribute('data-mph')); });
+    });
     on('[data-en]', function(b) { var v = parseInt(b.getAttribute('data-en'), 10); gSet(t, 'en', gGet(t).en === v ? null : v); render(); });
     on('[data-hu]', function(b) { var v = parseInt(b.getAttribute('data-hu'), 10); gSet(t, 'hu', gGet(t).hu === v ? null : v); render(); });
     var stp = document.getElementById('g-steps');
@@ -6873,16 +7079,23 @@
       '<p>Missed a session: make it up on a rest day. If the week runs out, legs drop first (never two weeks running), then Delts &amp; Arms; the upper days always stay. Short on time: the 35-minute version counts as done. ' +
       'If the main lifts are down 5% for two weeks, the plan adds food or takes volume off.</p></div>';
 
-    // today's numbers
+    // today's numbers: this week's (or the first plan week's) weekday and weekend budgets
     var tr = dayTargets(nextOf(t, true)), rs = dayTargets(nextOf(t, false)), td = tdeeNow(t);
+    var wm = mondayOf(i < 0 ? gStart() : t), wk = 0, wdK = null, weK = null;
+    for (var j = 0; j < 7; j++) {
+      var dj = addDays(wm, j), tj = dayTargets(dj);
+      wk += tj.kcal;
+      if (j === 5) weK = tj.kcal;
+      else if (j < 5 && wdK == null && !outOn(dj) && !tj.event) wdK = tj.kcal;
+    }
     h += '<div class="gcard glass"><h3>Your numbers<em>' + (i < 0 ? 'from ' + fmtDay(gStart()) : 'this week') + '</em></h3><div class="kvs">' +
-      '<div>Training day<b>' + fmtK(tr.kcal) + ' <small>kcal</small></b></div><div>Rest day<b>' + fmtK(rs.kcal) + ' <small>kcal</small></b></div>' +
-      '<div>Protein<b>' + tr.p + ' <small>g a day</small></b></div><div>Fat · carbs<b>' + tr.f + ' · ' + tr.c + ' <small>g</small></b></div>' +
+      '<div>Weekdays<b>' + fmtK(wdK || tr.kcal) + ' <small>kcal</small></b></div><div>Saturday · Sunday<b>' + fmtK(weK || rs.kcal) + ' <small>kcal</small></b></div>' +
+      '<div>Week<b>' + fmtK(wk) + ' <small>kcal</small></b></div><div>Protein<b>' + tr.p + ' <small>g a day</small></b></div>' +
       '<div>Steps<b>' + fmtK(tr.steps) + ' <small>/ ' + fmtK(rs.steps) + ' rest</small></b></div><div>Water<b>' + tr.water + ' <small>L</small></b></div>' +
       '<div>Sleep<b>7½–8 <small>h</small></b></div><div>Maintenance<b>' + fmtK(td.v) + ' <small>kcal' + (td.obs ? ' · measured' : ' · estimate') + '</small></b></div>' +
       '</div><details class="more"><summary>How these are worked out</summary><div>' +
-      'Maintenance: Mifflin-St Jeor' + (bfEstimate(t).v != null ? ' averaged with Katch-McArdle (lean mass)' : '') + ' × ' + (JOB[gp().job] || 1.15) + ' for your work, plus 0.0005 kcal per step per kg and ' + trainDaysPerWeek() + ' sessions × 280 kcal a week. ' +
-      'From week 3 it is corrected with what you actually eat and how your trend moves (7,700 kcal per kg). Fat loss days take the week\'s rate off maintenance; training days get 100 kcal more (as carbs), rest days 130 less. ' +
+      'Maintenance: Mifflin-St Jeor' + (bfEstimate(t).v != null ? ' averaged with Katch-McArdle (lean mass)' : '') + ' × ' + jobFactor(t) + (stepsMeasured(t) ? ' (desk: Garmin counts your walking)' : ' for your work') + ', plus 0.0005 kcal per step per kg and ' + trainDaysPerWeek() + ' sessions × 280 kcal a week. ' +
+      'From week 3 it is corrected with what you actually eat and how your trend moves (7,700 kcal per kg). Fat loss takes the week\'s rate off maintenance; the week\'s total is spread as lower weekdays and two high days (+' + (food.weekendExtra || 550) + ' kcal), Saturday and Sunday unless you eat out on a weekday — then that day takes Saturday\'s extra. No day goes under ' + fmtK(food.dayFloor || 1900) + ' kcal. ' +
       'Protein 2 g per kg, fat 27% of calories (0.6–1 g per kg), carbs the rest. Steps: your average + 1,500 (8,000–10,500), 1,000 more on rest days.</div></details></div>';
 
     // milestones
@@ -6906,7 +7119,7 @@
     ].map(function(x) { return '<li><div><b style="font-weight:600;">' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div></li>'; }).join('') + '</ul></div>';
 
     // flex days
-    var evs = goal.events.slice().sort(function(a, b) { return a.date.localeCompare(b.date); }).filter(function(e) { return (e.to || e.date) >= t; });
+    var evs = evList().sort(function(a, b) { return a.date.localeCompare(b.date); }).filter(function(e) { return e.kind !== 'out' && (e.to || e.date) >= t; });
     h += '<div class="gcard glass"><h3>Dates<em>' + evs.length + ' planned</em></h3>' + (evs.length ? '<ul class="tasks">' + evs.map(function(e) {
       return '<li><div><b style="font-weight:600;">' + esc(e.label) + '</b> <span style="color:var(--t3);font-size:12px;">· ' + evDate(e) + '</span><small>' + (e.kind === 'trip' ? 'Maintenance days: no deficit, keep walking, protein at every meal.' : e.big ? 'Flex day: maintenance +400 kcal; the rest of the week gives back a little.' : '') + '</small></div></li>';
     }).join('') + '</ul>' : '<p style="margin-top:0;">No dates yet.</p>') + '<p><button class="lnk" data-setup-step="8">Add or change dates</button></p></div>';
@@ -7329,6 +7542,7 @@
   window.onAppResume = function() {
     healthSync();
     checkApk();
+    loadFoodPlan();
     if (timer && timerRemaining() > 0) { acquireWakeLock(); ensureTicker(); }
     paintTimers();
     paintSessClock();
@@ -7347,6 +7561,7 @@
 
   render();
   loadPrivatePhotos();
+  loadFoodPlan();
   healthSync(true);
   checkApk();
   // Health Connect asking why the app reads health data
