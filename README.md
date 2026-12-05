@@ -249,6 +249,8 @@ sessions logged without reps are ignored; goblet squat, Bulgarian split squat an
 coach and PRs read it that way (load = bodyweight from Body, or 75 kg, minus the assistance).
 
 v57: Upper B can show a personal photo kept in the private data repo (see the photo credits above).
+Upper A can do the same (Dec 2026): Neil Leifer's photo of Ali over Liston, upscaled and in black and white,
+kept only in the private data repo (`img/day-ali-liston-leifer.jpg`) and on the phone; the public copy stays the AP one.
 
 v58: Body → Scale reports. "Upload scale report" takes the screenshot from the scale's app (e.g.
 FitDays) and saves it to the private data repo under `reports/` (files over 3 MB are re-encoded,
