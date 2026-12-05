@@ -371,6 +371,9 @@ opening, and a TEST pill at the top to move the clock to any day and hour. Setti
 it (inside the Android app too, with Health Connect); Settings → Real app goes back. The service worker
 now only clears its own old caches, so the two versions never wipe each other's.
 
+v72: Android app updates show up sooner. The page asks GitHub for the latest build every 10 minutes
+(was every hour) and again whenever Settings opens, so a new build isn't reported as "up to date".
+
 The details below describe the features, which are unchanged.
 
 ## What it does

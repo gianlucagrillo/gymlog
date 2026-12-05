@@ -5817,6 +5817,8 @@
 
   function renderData() {
     var root = document.getElementById('view');
+    // Settings shows the app's build: ask GitHub again, not the hour-old answer
+    checkApk(true);
     var plan = activePlan(), cyc = plan.cycle || {};
     var info = cycleInfo();
     var bd = daysSinceBackup();
@@ -7492,9 +7494,13 @@
     return 0;
   }
   function apkOutdated() { if (!APP || !apkLatest) return false; var b = appBuild(); return !b || b < apkLatest.build; }
-  function checkApk() {
+  // at most every 10 minutes; opening Settings asks again (at most once a minute), so a build published a moment
+  // ago isn't reported as "up to date" (v72, 5 Dec 2026)
+  var apkAskedAt = 0;
+  function checkApk(force) {
     if (!APP || !navigator.onLine) return;
-    if (apkLatest && Date.now() - apkLatest.at < 3600000) return;
+    if (force ? Date.now() - apkAskedAt < 60000 : apkLatest && Date.now() - apkLatest.at < 600000) return;
+    apkAskedAt = Date.now();
     fetch(APK_REL, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(j) {
