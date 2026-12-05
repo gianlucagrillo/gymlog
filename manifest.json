@@ -1,7 +1,7 @@
 {
-  "name": "Gym log",
-  "short_name": "Gym log",
-  "description": "Gym weight tracker with history, records and rest timer",
+  "name": "Winter Arc",
+  "short_name": "Winter Arc",
+  "description": "Six months to 75 kg at 9%: training, meals, sleep and the weekly review",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
