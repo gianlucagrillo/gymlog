@@ -364,6 +364,13 @@ your plan" banner and the "Plan set up" item of Get ready are gone; a one-off ch
 closes the setup with what is known (desk job, ~15% body fat, creatine and kitchen scale at home, tape
 on its way, up at 07:30). Settings → Plan setup still shows the answers.
 
+v71: test version. The same page served from https://gianlucagrillo.github.io/gymlog-beta/ (repo
+`gymlog-beta`) runs in test mode: its own storage (`beta:` keys and its own photo database), no writes to
+the data repo (they are pretended, so every screen works), a fresh copy of the real data on first
+opening, and a TEST pill at the top to move the clock to any day and hour. Settings → Test version opens
+it (inside the Android app too, with Health Connect); Settings → Real app goes back. The service worker
+now only clears its own old caches, so the two versions never wipe each other's.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
