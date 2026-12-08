@@ -376,6 +376,21 @@ now only clears its own old caches, so the two versions never wipe each other's.
 v72: Android app updates show up sooner. The page asks GitHub for the latest build every 10 minutes
 (was every hour) and again whenever Settings opens, so a new build isn't reported as "up to date".
 
+v73 (8 Dec 2026): the redesign tested in gymlog-beta (test versions v66–v95) becomes the real app.
+Winter Arc: one orange (#FB5607) titles in Barlow Condensed caps, white buttons with black short text,
+cream instead of teal. Today is one screen that doesn't scroll: the header, the card for now (Done on
+every info card, or the workout photo card at gym time) and the steps and water tiles; the whole day,
+the next dates, Scout's weekly review and the weekly check-in are in Progress → Plan. Three tabs (Today,
+Progress, Settings): the plan picks the workout, Today's card opens it, Finish early still counts it as
+done; no short version, no sets ring. Progress and Settings are titled "So far" and "The setup"; plan
+setup, the route and DEXA results left Settings (Progress → Plan, Progress → Body). New muscle map
+(react-native-body-highlighter shapes, MIT). Health Connect: today's steps every minute and on every
+return, the last days every 15 minutes, each app's own step total (APK build 17), no GitHub save for
+reads that bring nothing new. Reminders can be closed from the notification (APK build 15).
+One-off (`gymlog-beta-merged-1208`): the first time the real app opens with v73, what was logged in the
+test version comes across (a day, workout or measurement only it has is added; on a clash the test
+copy's value wins) and is saved to GitHub; the real data as it was stays in `gymlog-premerge-1208`.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
