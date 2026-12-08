@@ -391,6 +391,16 @@ One-off (`gymlog-beta-merged-1208`): the first time the real app opens with v73,
 test version comes across (a day, workout or measurement only it has is added; on a clash the test
 copy's value wins) and is saved to GitHub; the real data as it was stays in `gymlog-premerge-1208`.
 
+v74 (8 Dec 2026, test versions v97–v103): easier to read. Steps and water tiles with bigger, brighter
+labels; the workout Now card gets the orange outline of the others. The workout screens follow the titles
+rule (exercise names in orange condensed capitals, labels in small capitals, numbers in the display type,
+white progress turning orange when done, a white Next once an exercise is finished). The sets: the set to do
+now is a block of its own (Set n of m, last time, big kg and reps with − and +, a white Done); the others are
+one line each (28 kg × 10), warm-ups are chips, and a new weight carries on to the next sets. The Now cards:
+the title, a lead line, short labelled lines, ingredients with the amount apart, Done at the bottom. The
+recipes of what's cooked at home (breakfast, the lunch box, weekday dinners) are left to Rhythm: the card
+says "recipe in Rhythm"; the snack, lunch out, pizza and desserts keep their short list.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
