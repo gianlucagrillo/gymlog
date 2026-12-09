@@ -406,6 +406,10 @@ session makes the week reorder, the sessions that still fit keep their priority,
 longer back to back if a legs or arms session fits between them (`pickOpen`, `upperOn`): missing Monday now
 gives Wed Upper A, Thu Lower, Fri Upper B, Sat Delts & Arms as a make-up.
 
+v76 (9 Dec 2026): fix. On training days Melatonin and Lights low could not be ticked: the tick was saved but
+the row stayed not done, because the workout's own done flag overwrote the day's Done ticks (`dn`) before
+those evening items were built.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
