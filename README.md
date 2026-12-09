@@ -401,6 +401,11 @@ the title, a lead line, short labelled lines, ingredients with the amount apart,
 recipes of what's cooked at home (breakfast, the lunch box, weekday dinners) are left to Rhythm: the card
 says "recipe in Rhythm"; the snack, lunch out, pizza and desserts keep their short list.
 
+v75 (9 Dec 2026): training at 17:00 (plan/food.json `times.train`; the built-in default follows). When a missed
+session makes the week reorder, the sessions that still fit keep their priority, but two upper days are no
+longer back to back if a legs or arms session fits between them (`pickOpen`, `upperOn`): missing Monday now
+gives Wed Upper A, Thu Lower, Fri Upper B, Sat Delts & Arms as a make-up.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
