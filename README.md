@@ -410,6 +410,10 @@ v76 (9 Dec 2026): fix. On training days Melatonin and Lights low could not be ti
 the row stayed not done, because the workout's own done flag overwrote the day's Done ticks (`dn`) before
 those evening items were built.
 
+v77 (10 Dec 2026): the water tile's + and − add and remove a quarter litre (was half). Values with two
+decimals (1.25 L) are drawn a little smaller, so they stay clear of the buttons. The widget and the
+notifications' button still add half a litre.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
