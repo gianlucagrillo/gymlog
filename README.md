@@ -414,6 +414,11 @@ v77 (10 Dec 2026): the water tile's + and − add and remove a quarter litre (wa
 decimals (1.25 L) are drawn a little smaller, so they stay clear of the buttons. The widget and the
 notifications' button still add half a litre.
 
+v78 (10 Dec 2026): melatonin at 21:00 (plan/food.json `sleep.melatonin`; the built-in default follows).
+Perfect squat (the gym's pendulum-style squat machine) is the squat's first alternative, counted as a machine;
+a one-off fix (`prefs.perfectSquat1210`) moves the 10 Dec session logged as Hack squat onto it, so it's also
+the variant offered next time.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
