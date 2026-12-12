@@ -434,6 +434,18 @@ v79 (12 Dec 2026): the workout screen, one step at a time.
 - kg or lb per exercise: tap the unit. Weights stay stored in kg; an exercise in lb shows, takes and suggests
   pounds (5 lb steps, plates in pounds with a 45 lb bar).
 
+v80 (12 Dec 2026): notes from the first Delts & Arms on v79.
+- One exercise, one history: the same exercise on another day (same name, main or alternative) shares "Last
+  time" (with the day's name when it comes from another day), the details' history and chart, and the PRs. The
+  coach already counted them; a different rep range still counts apart (lateral raise 10–15 on Upper A, 12–20 on
+  Delts & Arms).
+- Delts & Arms has no supersets any more: curls and triceps one exercise at a time, with the rest after every
+  set (`prefs.noSuperset1212` takes the A/B pairs off the routine).
+- Overhead Swiss bar triceps extension (the gym's 13 kg multi-grip bar, logged as plates only) is an
+  alternative on Upper A and Delts & Arms; a one-off fix (`prefs.swissBar1212`) moves the 12 Dec session, done
+  with the bar alone and logged as the dumbbell one, onto it. 0 on a barbell exercise reads "Bar", and the coach
+  adds plates to an empty bar instead of saying "slow the reps down".
+
 The details below describe the features, which are unchanged.
 
 ## What it does
