@@ -419,6 +419,21 @@ Perfect squat (the gym's pendulum-style squat machine) is the squat's first alte
 a one-off fix (`prefs.perfectSquat1210`) moves the 10 Dec session logged as Hack squat onto it, so it's also
 the variant offered next time.
 
+v79 (12 Dec 2026): the workout screen, one step at a time.
+- The exercise's photo fills the top of the screen behind the header; under the workout's name (no status line)
+  the bar of the exercises, tap one to jump.
+- Low on the screen: the muscle, the exercise's name, the coach's tip (for the whole exercise, no border), a row of
+  dots for the steps (rings for the warm-ups, dots for the sets, an orange dash for now; a done set's dot opens it),
+  then the step to do now in a space of fixed height. Nothing moves from step to step.
+- Warm-up: "WARM-UP" and its weight × reps, big. Set: "SET n", last time, and weight × reps big, same size and the
+  × always in the same place. Swipe a number up or down to change it (the weight by the exercise's step, the reps
+  by 1, with a roll), tap it to type. Changing the weight moves the reps to what you can do there.
+- Rest: a step of its own, with the countdown, the reps-left question on one line and the next step; +30 s and
+  Skip rest at the bottom, and the next step comes by itself when it ends.
+- One main button at the bottom (Done, Skip warm-up beside the warm-up's Done, Undo and Back on a done set).
+- kg or lb per exercise: tap the unit. Weights stay stored in kg; an exercise in lb shows, takes and suggests
+  pounds (5 lb steps, plates in pounds with a 45 lb bar).
+
 The details below describe the features, which are unchanged.
 
 ## What it does
