@@ -446,6 +446,9 @@ v80 (12 Dec 2026): notes from the first Delts & Arms on v79.
   with the bar alone and logged as the dumbbell one, onto it. 0 on a barbell exercise reads "Bar", and the coach
   adds plates to an empty bar instead of saying "slow the reps down".
 
+v81 (13 Dec 2026): fix. Starting a workout, the photo slid in with the screen and then jumped up into place:
+the workout screen now only fades in (a slide moves anything fixed to the screen along with it).
+
 The details below describe the features, which are unchanged.
 
 ## What it does
