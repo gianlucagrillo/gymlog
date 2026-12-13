@@ -456,6 +456,9 @@ edge, each a big value with its label under it (weight | reps; time left | next)
 the same columns (then | rest for a warm-up, last time | rest for a set, rest | change next set during a rest).
 During a rest the line is its progress; the reps-left question takes the details' place until it's answered.
 
+v84 (13 Dec 2026): the reps-left question as in that layout: a label like the others ("Reps left in set 1? · aim
+1–2") and the four answers across the width, without a box around them.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
