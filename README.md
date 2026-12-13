@@ -449,6 +449,8 @@ v80 (12 Dec 2026): notes from the first Delts & Arms on v79.
 v81 (13 Dec 2026): fix. Starting a workout, the photo slid in with the screen and then jumped up into place:
 the workout screen now only fades in (a slide moves anything fixed to the screen along with it).
 
+v82 (13 Dec 2026): the warm-up can't be skipped any more: its step has just Done.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
