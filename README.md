@@ -451,6 +451,11 @@ the workout screen now only fades in (a slide moves anything fixed to the screen
 
 v82 (13 Dec 2026): the warm-up can't be skipped any more: its step has just Done.
 
+v83 (13 Dec 2026): every step on one grid. The title (WARM-UP, SET n, REST), then two columns from the same left
+edge, each a big value with its label under it (weight | reps; time left | next), a line, and two details in
+the same columns (then | rest for a warm-up, last time | rest for a set, rest | change next set during a rest).
+During a rest the line is its progress; the reps-left question takes the details' place until it's answered.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
