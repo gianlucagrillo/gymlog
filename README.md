@@ -459,6 +459,13 @@ During a rest the line is its progress; the reps-left question takes the details
 v84 (13 Dec 2026): the reps-left question as in that layout: a label like the others ("Reps left in set 1? · aim
 1–2") and the four answers across the width, without a box around them.
 
+v85 (15 Dec 2026): FitDays body fat as one line. A FitDays update moved its readings about 9 points up (14.1% to
+22.9%): a jump of more than 4 points from the recent median starts a new level, shifted so it continues the line
+(the morning card says what FitDays read and what the app counts); a jump that comes back within 3 readings is a
+one-off and isn't counted; a DEXA re-anchors the line. Also the chest-supported row machine's starting resistance
+(12 lb, 5.4 kg) is added to the plates logged, like a bar, in PRs, volume, warm-ups and swap estimates; 0 on it
+shows "Empty".
+
 The details below describe the features, which are unchanged.
 
 ## What it does
