@@ -3328,8 +3328,10 @@
       (cyc && cyc.week ? ' · Week ' + cyc.week + ' / ' + cyc.weeks : '');
     var stat = function(v, label, hl) { return '<div class="sum-stat' + (hl ? ' hl' : '') + '"><b>' + v + '</b>' + label + '</div>'; };
 
+    // only while the warm-up and cool-down lists are on Today: hidden since 3 Nov 2026, they always read 0/5 here
+    // (Gianluca, 2 Jan 2027)
     var ppLine = '';
-    if (prepost[t] || isToday) {
+    if (SHOW_TODAY_LIST && (prepost[t] || isToday)) {
       var cPre = ppCount(day, t, 'pre'), cPost = ppCount(day, t, 'post');
       var ppTxt = function(label, c) {
         return c.done === c.total ? '<span class="ok">' + label + ' ✓</span>' : label + ' ' + c.done + '/' + c.total;
