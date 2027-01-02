@@ -1898,7 +1898,7 @@
   function defaultRoutine() {
     return [
       { id: 'day1', label: 'Day 1', exercises: [
-        { name: 'Dumbbell lateral raise', muscle: 'Side delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 90 },
+        { id: 'day1_dumbbell_lateral_raise', name: 'Seated dumbbell lateral raise', muscle: 'Side delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 90 },
         { name: 'Incline dumbbell press', muscle: 'Chest', sets: 3, repMin: 6, repMax: 10, restSec: 180 },
         { name: 'Flat machine/chest press', muscle: 'Chest', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
         { name: 'Seated dumbbell shoulder press', muscle: 'Front delts', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
@@ -1914,7 +1914,7 @@
         { name: 'Dumbbell hammer curl', muscle: 'Biceps', sets: 2, repMin: 10, repMax: 15, restSec: 90 }
       ]},
       { id: 'day3', label: 'Day 3', exercises: [
-        { name: 'Dumbbell lateral raise', muscle: 'Side delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 90 },
+        { id: 'day3_dumbbell_lateral_raise', name: 'Seated dumbbell lateral raise', muscle: 'Side delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 90 },
         { name: 'Squat / hack squat', muscle: 'Quads', sets: 3, repMin: 6, repMax: 10, restSec: 180 },
         { name: 'Romanian deadlift', muscle: 'Hamstrings', sets: 3, repMin: 8, repMax: 12, restSec: 180 },
         { name: 'Leg press', muscle: 'Quads', sets: 3, repMin: 10, repMax: 15, restSec: 120 },
@@ -1930,7 +1930,7 @@
         { name: 'Overhead dumbbell triceps extension', muscle: 'Triceps', sets: 2, repMin: 10, repMax: 15, restSec: 90 }
       ]},
       { id: 'day5', label: 'Day 5', exercises: [
-        { name: 'Dumbbell lateral raise', muscle: 'Side delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 90 },
+        { id: 'day5_dumbbell_lateral_raise', name: 'Seated dumbbell lateral raise', muscle: 'Side delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 90 },
         { name: 'Incline Smith/machine press', muscle: 'Chest', sets: 3, repMin: 6, repMax: 10, restSec: 180 },
         { name: 'Lat pulldown', muscle: 'Back', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
         // Moved here from Day 2: keeps the Day 2 id so its history stays attached.
@@ -2032,7 +2032,7 @@
         X('ua_chest_supported_dumbbell_row', 'Chest-supported dumbbell row', 'Back', 3, 8, 12, 120, null,
           A('day2_chest_supported_row', 'Low row machine', 3, 8, 12, 120),
           A('ua_one_arm_dumbbell_row', 'One-arm dumbbell row', 3, 8, 12, 90)),
-        X('day1_dumbbell_lateral_raise', 'Dumbbell lateral raise', 'Side delts', 4, 10, 15, 75, null,
+        X('day1_dumbbell_lateral_raise', 'Seated dumbbell lateral raise', 'Side delts', 4, 10, 15, 75, null,
           A('day1_cable_lateral_raise', 'Cable lateral raise', 4, 12, 15, 75),
           A('ua_machine_lateral_raise', 'Machine lateral raise', 4, 12, 15, 75)),
         X('day1_overhead_dumbbell_triceps_extension', 'Overhead dumbbell triceps extension', 'Triceps', 3, 10, 15, 75, null,
@@ -2080,7 +2080,7 @@
           A('ub_ez_bar_curl', 'EZ-bar curl', 3, 8, 12, 75))
       ]},
       { id: 'da', label: 'Delts & Arms', exercises: [
-        X('day5_dumbbell_lateral_raise', 'Dumbbell lateral raise', 'Side delts', 4, 12, 20, 75, null,
+        X('day5_dumbbell_lateral_raise', 'Seated dumbbell lateral raise', 'Side delts', 4, 12, 20, 75, null,
           A('da_cable_lateral_raise', 'Cable lateral raise', 4, 12, 20, 75),
           A('da_machine_lateral_raise', 'Machine lateral raise', 4, 12, 20, 75)),
         X('day2_cable_rear_delt_raise', 'Cable rear delt fly', 'Rear delts', 3, 12, 20, 75, null,
@@ -4865,7 +4865,14 @@
       var cw = snapW(ex, E / (1 + (aim + aimL + 0.5) / 30) - bar);
       return { act: 'carry', weight: cw, reps: fill(aim), msg: 'Start at ' + B(cw) + ', about <b>' + aim + '</b> reps: worked out from your ' + latest.lo + '–' + latest.hi + ' sets.' };
     }
-    return coachRules(ex, near[near.length - 1], near, trend, gap, fill, B, bar);
+    // the last session, wherever it was done; but one from another day, later in the workout or on tired muscles,
+    // doesn't pull this day down: if its own last session (within two weeks) was clearly stronger, build on that
+    // (2 Jan 2027: lateral raises first on Delts & Arms, fourth on Upper B)
+    var L = near[near.length - 1], mine = L.own ? null : near.filter(function(s) { return s.own; }).pop();
+    if (!mine || dayDiff(mine.date, today) > 14 || sessE(mine, bar) <= sessE(L, bar) * 1.03) return coachRules(ex, L, near, trend, gap, fill, B, bar);
+    var res = coachRules(ex, mine, near.slice(0, near.indexOf(mine) + 1), trend, gap, fill, B, bar);
+    if (res.act !== 'deload' && mine.label && L.label) res.msg += ' Based on your last ' + esc(mine.label) + ', stronger than ' + esc(L.label) + '.';
+    return res;
   }
   function coachRules(ex, L, near, trend, gap, fill, B, bar) {
     var n = ex.sets, lo = ex.repMin, hi = ex.repMax, aimL = aimLo(ex), aimTxt = rirAim(ex), today = todayStr();
@@ -9537,6 +9544,17 @@
     }); }); });
     saveRoutine();
     prefs.lowRow0102 = true;
+    savePrefs();
+  })();
+  // One-off fix (2 Jan 2027): he always does the dumbbell lateral raise seated, so it has one name everywhere and
+  // one history. The days keep their own rep range, and the coach still counts 10–15 and 12–20 apart.
+  (function() {
+    if (prefs.seatedRaise0102) return;
+    store.list.forEach(function(p) { p.days.forEach(function(d) { d.exercises.forEach(function(e) {
+      [e].concat(e.alts || []).forEach(function(x) { if (movementKey(x.name) === 'dumbbell lateral raise') x.name = 'Seated dumbbell lateral raise'; });
+    }); }); });
+    saveRoutine();
+    prefs.seatedRaise0102 = true;
     savePrefs();
   })();
   // One-off change (12 Dec 2026): no supersets on Delts & Arms. Curls and triceps one exercise at a time, with the
