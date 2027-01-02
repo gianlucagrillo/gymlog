@@ -8894,8 +8894,9 @@
         if (ms(d, it.at) <= nowMs) return;
         var n = noteOf(it, d, !!k), e = { at: ms(d, it.at), end: ms(d, it.until), title: n[0], text: n[1] };
         if (drink) e.water = drink.l;
-        // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026); the photos' one opens the app to take them
-        var tap = it.id === 'breakfast' || it.id === 'meal-b' ? 'bk' : it.dnBtn && it.id !== 'photos' ? it.id : null;
+        // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026); the photos' one opens the app to
+        // take them, and breakfast's its list to tick (2 Jan 2027)
+        var tap = it.id === 'breakfast' ? 'bk' : it.dnBtn && it.id !== 'photos' ? it.id : null;
         if (tap) { e.done = tap; e.day = d; }
         list.push(e);
       });
