@@ -7671,8 +7671,8 @@
       extras: [{ item: '1 capsule vitamin D3', days: [1, 3, 5, 0] }] },
     lunch: {
       tuna: { name: 'Cannellini and tuna', kcal: 445, p: 64, items: ['240 g cannellini (1 can), rinsed', '3 cans of Nostromo PRO+ tuna', 'About 10 cherry tomatoes'] },
-      // one can is enough at lunch (2 Jan 2027): the skyr in the snack makes up most of the protein
-      mackerel: { name: 'Cannellini and mackerel', kcal: 348, p: 38, items: ['240 g cannellini (1 can), rinsed', '1 can of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'], withSnack: { item: '150 g plain skyr', kcal: 82, p: 14 } },
+      // one can is enough at lunch (2 Jan 2027): a protein picked in the snack makes up for most of the other one
+      mackerel: { name: 'Cannellini and mackerel', kcal: 348, p: 38, items: ['240 g cannellini (1 can), rinsed', '1 can of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'], withSnack: { item: '150 g Greek yogurt 0%', kcal: 80, p: 15, protein: true } },
       out: { name: 'Lunch out', kcal: 750, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink'] }
     },
     lunchByDay: { 1: 'tuna', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
@@ -7749,20 +7749,27 @@
   function weekParity(d) { return ((Math.round(dayDiff('2026-01-05', mondayOf(d)) / 7) % 2) + 2) % 2; }
   function byDay(map, d) { var v = (map || {})[wday(d)]; return Array.isArray(v) ? v[weekParity(d) % v.length] : v; }
   function outOn(d) { return goal.events.find(function(e) { return e.kind === 'out' && e.date === d; }) || null; }
-  // The fruit of the snack and of the evening, picked between four (Gianluca, 2 Jan 2027). The menu is written with an
-  // apple (meals marked `fruit`); the day's picks are its `fr` { s, ds }, and a day without one keeps the last picked.
+  // Picked in the snack and dinner cards (Gianluca, 2 Jan 2027). The fruit of the snack and of the evening: the menu is
+  // written with an apple (meals marked `fruit`). The snack's protein, on the days whose lunch asks for one (withSnack
+  // marked `protein`). The day's picks are its `fr` { s, ds, p }; a day without one keeps the last picked.
   var FRUITS = {
     apple: { label: 'Apple', item: '1 apple', text: 'apple', kcal: 95, p: 0 },
     banana: { label: 'Banana', item: '1 banana', text: 'banana', kcal: 105, p: 1 },
     orange: { label: 'Orange', item: '1 orange', text: 'orange', kcal: 65, p: 1 },
     kiwi: { label: 'Kiwi', item: '2 kiwis', text: '2 kiwis', kcal: 85, p: 2 }
   };
-  function fruitOn(d, k) {
-    for (var i = 0; i <= 30; i++) { var x = gGet(addDays(d, -i)).fr; if (x && FRUITS[x[k]]) return x[k]; }
-    return 'apple';
+  var PROTEINS = {
+    yogurt: { label: 'Yogurt', item: '150 g Greek yogurt 0%', kcal: 80, p: 15 },
+    shake: { label: 'Shake', item: '20 g whey in water', kcal: 80, p: 16 },
+    tuna: { label: 'Tuna', item: '1 can of PRO+ tuna', kcal: 68, p: 16 },
+    turkey: { label: 'Turkey', item: '70 g roast turkey', kcal: 75, p: 15 }
+  };
+  function pickOn(d, k, set) {
+    for (var i = 0; i <= 30; i++) { var x = gGet(addDays(d, -i)).fr; if (x && set[x[k]]) return x[k]; }
+    return Object.keys(set)[0];
   }
   function withFruit(meal, d, k) {
-    var f = meal && meal.fruit && FRUITS[fruitOn(d, k)], a = FRUITS.apple, c = {};
+    var f = meal && meal.fruit && FRUITS[pickOn(d, k, FRUITS)], a = FRUITS.apple, c = {};
     if (!f || f === a) return meal;
     for (var z in meal) c[z] = meal[z];
     c.kcal = meal.kcal + f.kcal - a.kcal;
@@ -7771,17 +7778,19 @@
     if (meal.items) c.items = meal.items.map(function(q) { return q === a.item ? f.item : q; });
     return c;
   }
-  function fruitHtml(d, k, label) {
-    var cur = fruitOn(d, k);
-    return '<p class="qlab">' + label + '</p><div class="opts">' + Object.keys(FRUITS).map(function(v) {
-      return '<button class="' + (v === cur ? 'on' : '') + '" data-fruit="' + k + '" data-v="' + v + '">' + FRUITS[v].label + '</button>';
+  function pickHtml(d, k, set, label) {
+    var cur = pickOn(d, k, set);
+    return '<p class="qlab">' + label + '</p><div class="opts">' + Object.keys(set).map(function(v) {
+      return '<button class="' + (v === cur ? 'on' : '') + '" data-pick="' + k + '" data-v="' + v + '">' + set[v].label + '</button>';
     }).join('') + '</div>';
   }
   // dates before the gym on training days, just the fruit on rest days: as set in Settings, or as actually trained;
-  // plus what goes with the day's lunch (a skyr with the one-can mackerel, for its protein)
+  // plus what goes with the day's lunch (something for its protein, with the one-can mackerel)
   function snackOf(d) {
-    var s = food.snack || {}, b = withFruit(isTrainDay(d) ? s.train : s.rest, d, 's'), l = (food.lunch || {})[byDay(food.lunchByDay, d)], x = l && l.withSnack;
-    return b && x ? { name: b.name, kcal: b.kcal + x.kcal, p: (b.p || 0) + (x.p || 0), items: (b.items || []).concat([x.item]), fruit: b.fruit } : b;
+    var s = food.snack || {}, b = withFruit(isTrainDay(d) ? s.train : s.rest, d, 's'), l = (food.lunch || {})[byDay(food.lunchByDay, d)], w = l && l.withSnack;
+    if (!b || !w) return b;
+    var x = w.protein ? PROTEINS[pickOn(d, 'p', PROTEINS)] : w;
+    return { name: b.name, kcal: b.kcal + x.kcal, p: (b.p || 0) + (x.p || 0), items: (b.items || []).concat([x.item]), fruit: b.fruit, protein: w.protein };
   }
   // the day's meals: { k, label, meal, flex } — flex meals (weekend, dinner out) are sized with one tap
   function mealsOf(d) {
@@ -8650,9 +8659,10 @@
     } else if (m.k === 'd' && !isWeekend(t) && meal !== food.dinners.pizza) {
       h += '<p><button class="lnk" data-out="on">Eating out tonight</button> — the extra comes from ' + (highDays(t).high.indexOf(addDays(mondayOf(t), 5)) >= 0 ? 'Saturday' : 'Sunday') + '</p>';
     }
-    if (meal.fruit) h += fruitHtml(t, m.k, 'Fruit');
+    if (meal.fruit) h += pickHtml(t, m.k, FRUITS, 'Fruit');
+    if (meal.protein) h += pickHtml(t, 'p', PROTEINS, 'Protein');
     // the dessert has no card on Today: its fruit can be picked from dinner's too
-    if (m.k === 'd' && mealsOf(t).some(function(z) { return z.k === 'ds' && z.meal.fruit; })) h += fruitHtml(t, 'ds', 'Fruit after dinner');
+    if (m.k === 'd' && mealsOf(t).some(function(z) { return z.k === 'ds' && z.meal.fruit; })) h += pickHtml(t, 'ds', FRUITS, 'Fruit after dinner');
     if (m.k === 'l' || m.k === 'd') h += mealsNoteHtml(t, dt);
     return h;
   }
@@ -9189,11 +9199,11 @@
       setBk(t, b.getAttribute('data-bk') === '1');
       vib(10); render();
     });
-    on('[data-fruit]', function(b, e) {
+    on('[data-pick]', function(b, e) {
       e.stopPropagation();
       var fr = {}, cur = gGet(t).fr || {};
       for (var z in cur) fr[z] = cur[z];
-      fr[b.getAttribute('data-fruit')] = b.getAttribute('data-v');
+      fr[b.getAttribute('data-pick')] = b.getAttribute('data-v');
       gSet(t, 'fr', fr); vib(8); render();
     });
     on('[data-tk]', function(b, e) {
