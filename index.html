@@ -7672,7 +7672,7 @@
     lunch: {
       tuna: { name: 'Cannellini and tuna', kcal: 540, p: 64, items: ['240 g cannellini (1 can), rinsed', '3 cans of Nostromo PRO+ tuna', 'About 10 cherry tomatoes', '1 apple'] },
       mackerel: { name: 'Cannellini and mackerel', kcal: 550, p: 59, items: ['240 g cannellini (1 can), rinsed', '2 cans of Rio Mare mackerel, natural', 'About 10 cherry tomatoes', '1 apple'] },
-      out: { name: 'Lunch out', kcal: 845, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink', '1 apple afterwards'] }
+      out: { name: 'Lunch out', kcal: 845, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink', 'An apple afterwards'] }
     },
     lunchByDay: { 1: 'tuna', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
     // the weekday snack follows the day, training or rest (Gianluca, 2 Jan 2027): snackOf
@@ -8572,7 +8572,13 @@
     if (ph.id === 'base') h += '<p>Practice week: try the menu as it is. The counting and the weekly budget start on ' + fmtDay(gStart()) + '.</p>';
     else if (isWeekend(t)) h += '<p>Lunch and dinner together: about <b>' + fmtK(free) + ' kcal</b> — ' + (free >= 2000 ? 'two normal meals' : free >= 1650 ? 'one normal and one light, or a normal meal and sushi' : 'two light meals: ' + (highDays(t).high.indexOf(t) < 0 ? 'this weekend\'s extra went to your dinner out' : 'the week is tight')) + '. Protein first in both.</p>';
     else if (room > 250) h += '<p>About <b>' + fmtK(room) + ' kcal</b> of room today' + (ph.kind === 'maint' ? ' (diet break)' : '') + ': add carbs to lunch and dinner (bread, rice, potatoes or fruit).</p>';
-    else if (room < -150) h += '<p>The menu is about <b>' + fmtK(-room) + ' kcal</b> over today\'s budget: skip the dessert' + (-room > 200 ? ' and halve the potatoes or the pasta' : '') + '.</p>';
+    else if (room < -150 && ms.some(function(m) { return m.k === 'ds'; })) h += '<p>The menu is about <b>' + fmtK(-room) + ' kcal</b> over today\'s budget: skip the dessert' + (-room > 200 ? ' and halve the potatoes or the pasta' : '') + '.</p>';
+    else if (room < -150) {
+      // no dessert to skip (pizza on Tuesday): fine when the other weekdays are lighter
+      var over = 0;
+      for (var i = 0; i < 5; i++) { var wd = addDays(mondayOf(t), i); over += planKcal(wd) - dayTargets(wd, true).kcal; }
+      h += '<p>The menu is about <b>' + fmtK(-room) + ' kcal</b> over today\'s budget' + (over <= 150 ? ', but the week\'s lighter days make up for it' : ': no extras today') + '.</p>';
+    }
     return h;
   }
   // breakfast, the lunch box and the weekday dinners are prepared with Rhythm (its breakfast and lunch prep cards, DINNER)
@@ -8583,19 +8589,19 @@
     if (m.k === 'd') return m.meal !== (food.dinners || {}).pizza;
     return false;
   }
-  // "200 g Greek yogurt 0%": the amount apart from the rest
+  // "200 g Greek yogurt 0%", "3 cans of tuna": the amount apart from the rest
   function amountOf(z) {
-    var q = String(z).match(/^((?:about\s+)?[\d½¼¾][\d.,½¼¾\/–-]*\s*(?:g|kg|ml|l|cans?|tbsp|tsp|slices?|capsules?)?)\s+(.+)$/i);
+    var q = String(z).match(/^((?:about\s+)?[\d½¼¾][\d.,½¼¾\/–-]*\s*(?:g|kg|ml|l|cans?|tbsp|tsp|slices?|capsules?)?)\s+(?:of\s+)?(.+)$/i);
     return q ? [q[1], q[2]] : null;
   }
   function mealBodyHtml(t, m, dt, lg) {
     var meal = m.meal, x = lg.ml || {}, photos = lg.ph || [], planned = planKcal(t);
     // the recipes of what's cooked at home live in Rhythm, on the cards where it's prepared (Gianluca, 8 Dec 2026):
     // here just the dish and its numbers; what to order out, the snack and the dessert keep their short list
-    var rh = inRhythm(m);
-    var h = '<div class="mlead"><b>' + esc(meal.name) + '</b><small>' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + (rh && m.k !== 'b' ? ' · recipe in Rhythm' : '') + '</small></div>';
-    if (m.k === 'b') return h + bkListHtml(t, lg);
-    if (!rh && meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) {
+    var rh = inRhythm(m), ticks = tickItems(t, m.k).length > 0;
+    var h = '<div class="mlead"><b>' + esc(meal.name) + '</b><small>' + fmtK(meal.kcal) + ' kcal' + (meal.p ? ' · ' + meal.p + ' g protein' : '') + (rh && !ticks ? ' · recipe in Rhythm' : '') + '</small></div>';
+    if (ticks) h += tickListHtml(t, m.k);
+    else if (!rh && meal.items && meal.items.length) h += '<ul class="mitems">' + meal.items.map(function(z) {
       var q = amountOf(z);
       return q ? '<li><em>' + esc(q[0]) + '</em><span>' + esc(q[1]) + '</span></li>' : '<li class="w"><span>' + esc(z) + '</span></li>';
     }).join('') + '</ul>';
@@ -8614,26 +8620,36 @@
     return h;
   }
   function hasCreatine() { var p = gp(); return p.creatine === 'have' || !!goal.ready.creatine; }
-  // Breakfast to tick off one ingredient at a time (Gianluca, 2 Jan 2027), the day's extras (vitamin D3) at the end.
-  // The ticks are the day's `bi`, positions in this list; the last one closes breakfast.
-  function bkItems(d) {
-    var b = food.breakfast || {};
-    return (b.items || []).concat((b.extras || []).filter(function(x) { return !x.days || x.days.indexOf(wday(d)) >= 0; }).map(function(x) { return x.item; }));
+  // Breakfast and lunch to tick off one ingredient at a time (Gianluca, 2 Jan 2027). Breakfast ends with the day's
+  // extras (vitamin D3); lunch only when it's brought from home: eaten out or your own pick, there's nothing to tick.
+  // The ticks are the day's `bi` and `li`, positions in these lists; the last one closes the meal.
+  var TICKS = { b: 'bi', l: 'li' };
+  function tickItems(d, k) {
+    if (k === 'b') {
+      var b = food.breakfast || {};
+      return (b.items || []).concat((b.extras || []).filter(function(x) { return !x.days || x.days.indexOf(wday(d)) >= 0; }).map(function(x) { return x.item; }));
+    }
+    var L = food.lunch || {}, l = k === 'l' && !isWeekend(d) && L[byDay(food.lunchByDay, d)];
+    return l && l !== L.out ? l.items || [] : [];
   }
-  function bkAll(d) { var n = bkItems(d).length, bi = gGet(d).bi || []; return n > 0 && bi.length >= n; }
-  function bkListHtml(t, lg) {
-    var bi = lg.bi || [];
-    if (lg.bk && !bi.length) return '';   // closed with Done, without ticking
-    return '<div class="bkl">' + bkItems(t).map(function(z, i) {
-      var q = amountOf(z), name = q ? q[1].charAt(0).toUpperCase() + q[1].slice(1) : z, on = bi.indexOf(i) >= 0;
-      return '<button class="' + (on ? 'on' : '') + '" data-bi="' + i + '" aria-pressed="' + on + '"><i>' + CHECK + '</i><span>' + esc(name) + (q ? '<small>' + esc(q[0]) + '</small>' : '') + '</span></button>';
+  function ticksOf(d, k) { return gGet(d)[TICKS[k]] || []; }
+  function allTicked(d, k) { var n = tickItems(d, k).length; return n > 0 && ticksOf(d, k).length >= n; }
+  function mealDone(d, k) { var x = gGet(d); return !!(k === 'b' ? x.bk : x.dn && x.dn['meal-' + k]); }
+  function tickListHtml(d, k) {
+    var tk = ticksOf(d, k);
+    if (mealDone(d, k) && !tk.length) return '';   // closed with Done, without ticking
+    return '<div class="bkl">' + tickItems(d, k).map(function(z, i) {
+      var q = amountOf(z);
+      if (q && /^\d+$/.test(q[0])) q = null;   // "1 apple" reads better whole
+      var name = q ? q[1].charAt(0).toUpperCase() + q[1].slice(1) : z, on = tk.indexOf(i) >= 0;
+      return '<button class="' + (on ? 'on' : '') + '" data-tk="' + k + '" data-i="' + i + '" aria-pressed="' + on + '"><i>' + CHECK + '</i><span>' + esc(name) + (q ? '<small>' + esc(q[0]) + '</small>' : '') + '</span></button>';
     }).join('') + '</div>';
   }
   // breakfast done or not; the creatine counts unless it was left unticked
   function setBk(d, v) {
-    var bi = gGet(d).bi || [];
+    var tk = ticksOf(d, 'b');
     gSet(d, 'bk', v || null);
-    if (hasCreatine()) gSet(d, 'cr', v && (!bi.length || bkItems(d).some(function(z, i) { return /creatine/i.test(z) && bi.indexOf(i) >= 0; })) ? true : null);
+    if (hasCreatine()) gSet(d, 'cr', v && (!tk.length || tickItems(d, 'b').some(function(z, i) { return /creatine/i.test(z) && tk.indexOf(i) >= 0; })) ? true : null);
   }
   function bkDoneHtml(lg, creat) {
     return lg.bk ? '<p>Done' + (creat && lg.cr ? ', creatine included' : '') + ' · <button class="lnk" data-bk="0">Undo</button></p>'
@@ -8671,7 +8687,7 @@
     if (ph.id === 'pre' || dt.sick || dt.event || dt.trip) {
       var fl = mAt('l', 780);
       out.push({ id: 'breakfast', at: bAt, until: fl, title: 'Breakfast', sub: (ph.id === 'pre' ? 'Eat normally' : 'Your usual') + (creat ? ' · 5 g creatine' : ''), done: !!lg.bk, tick: bTick,
-        body: function() { return (ph.id === 'pre' || dt.trip ? '' : bkListHtml(t, lg)) + bkDoneHtml(lg, creat); } });
+        body: function() { return (ph.id === 'pre' || dt.trip ? '' : tickListHtml(t, 'b')) + bkDoneHtml(lg, creat); } });
       out.push(dnIt({ id: 'food', at: fl, until: fl + 60, title: 'Lunch', passive: true,
         sub: ph.id === 'pre' ? 'Eat normally, no deficit yet' : dt.sick ? 'Maintenance today' : dt.event ? dt.event.label + ' · flex day' : 'Travel day · maintenance',
         body: function() { return cardInner(foodCardHtml(t, dt, lg)); } }));
@@ -8895,8 +8911,8 @@
         var n = noteOf(it, d, !!k), e = { at: ms(d, it.at), end: ms(d, it.until), title: n[0], text: n[1] };
         if (drink) e.water = drink.l;
         // a card closed by Done: tapping its notification closes it (Gianluca, 5 Dec 2026); the photos' one opens the app to
-        // take them, and breakfast's its list to tick (2 Jan 2027)
-        var tap = it.id === 'breakfast' ? 'bk' : it.dnBtn && it.id !== 'photos' ? it.id : null;
+        // take them, and breakfast's and lunch's their list to tick (2 Jan 2027)
+        var tap = it.id === 'breakfast' ? 'bk' : it.dnBtn && it.id !== 'photos' && !(it.id === 'meal-l' && tickItems(d, 'l').length) ? it.id : null;
         if (tap) { e.done = tap; e.day = d; }
         list.push(e);
       });
@@ -9136,17 +9152,17 @@
       setBk(t, b.getAttribute('data-bk') === '1');
       vib(10); render();
     });
-    on('[data-bi]', function(b, e) {
+    on('[data-tk]', function(b, e) {
       e.stopPropagation();
-      var i = parseInt(b.getAttribute('data-bi'), 10), bi = (gGet(t).bi || []).slice(), p = bi.indexOf(i);
-      if (p >= 0) bi.splice(p, 1); else bi.push(i);
-      gSet(t, 'bi', bi.length ? bi : null);
-      if (gGet(t).bk) setBk(t, true);   // ticked later: the creatine follows
+      var k = b.getAttribute('data-tk'), i = parseInt(b.getAttribute('data-i'), 10), tk = ticksOf(t, k).slice(), p = tk.indexOf(i);
+      if (p >= 0) tk.splice(p, 1); else tk.push(i);
+      gSet(t, TICKS[k], tk.length ? tk : null);
+      if (k === 'b' && gGet(t).bk) setBk(t, true);   // ticked later: the creatine follows
       vib(8); render();
-      // the last one: a moment to see it ticked, then breakfast is done
-      if (p < 0 && bkAll(t) && !gGet(t).bk) setTimeout(function() {
-        if (!bkAll(t) || gGet(t).bk) return;
-        setBk(t, true);
+      // the last one: a moment to see it ticked, then the meal is done
+      if (p < 0 && allTicked(t, k) && !mealDone(t, k)) setTimeout(function() {
+        if (!allTicked(t, k) || mealDone(t, k)) return;
+        if (k === 'b') setBk(t, true); else setDn(t, 'meal-' + k, true);
         vib(10); render();
       }, 600);
     });
