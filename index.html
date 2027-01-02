@@ -7678,8 +7678,8 @@
     lunchByDay: { 1: 'tuna', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
     // the weekday snack follows the day, training or rest (Gianluca, 2 Jan 2027): snackOf
     snack: {
-      train: { name: 'Before the gym', kcal: 205, p: 1, items: ['40 g dates', '1 apple'] },
-      rest: { name: 'Snack', kcal: 95, p: 0, items: ['1 apple'] }
+      train: { name: 'Before the gym', kcal: 205, p: 1, items: ['40 g dates', '1 apple'], fruit: true },
+      rest: { name: 'Snack', kcal: 95, p: 0, items: ['1 apple'], fruit: true }
     },
     dinners: {
       salmon: { name: 'Salmon, potatoes and spinach', kcal: 720, p: 60, items: ['250 g salmon fillet, skin-down in a hot pan, ~4 min a side', '200 g potatoes in cubes, 7 min in the microwave', '200 g frozen spinach', 'Lemon, salt, pepper; no oil'] },
@@ -7692,13 +7692,13 @@
     // a list alternates week by week (same weeks as Rhythm: counted from Monday 5 Jan 2026)
     dinnerByDay: { 1: 'salmon', 2: 'pizza', 3: ['piadina', 'pasta'], 4: 'frittata', 5: 'cannellini' },
     desserts: [
-      { name: 'Müller Dessert Proteico, vanilla + apple', kcal: 245, p: 20 },
-      { name: 'Müller Mousse Proteica, vanilla + apple', kcal: 245, p: 20 },
-      { name: 'HiPRO Pudding, caramel + apple', kcal: 245, p: 20 },
-      { name: 'Milk Pro Crema Dessert, vanilla + apple', kcal: 245, p: 20 },
+      { name: 'Müller Dessert Proteico, vanilla + apple', kcal: 245, p: 20, fruit: true },
+      { name: 'Müller Mousse Proteica, vanilla + apple', kcal: 245, p: 20, fruit: true },
+      { name: 'HiPRO Pudding, caramel + apple', kcal: 245, p: 20, fruit: true },
+      { name: 'Milk Pro Crema Dessert, vanilla + apple', kcal: 245, p: 20, fruit: true },
       { name: 'Granarolo High Protein Panna Cotta', kcal: 150, p: 20 },
       { name: 'Baked apple with cinnamon', kcal: 100, p: 0, items: ['1 apple in slices, 3 min in the microwave', 'Cinnamon'] },
-      { name: 'Apple', kcal: 95, p: 0 }
+      { name: 'Apple', kcal: 95, p: 0, fruit: true }
     ],
     dessertByDay: { 1: 0, 2: 6, 3: 1, 4: 2, 5: 3, 6: 4, 0: 5 },
     // weekend lunches and dinners are improvised: one tap for the size, a photo if you like
@@ -7749,11 +7749,39 @@
   function weekParity(d) { return ((Math.round(dayDiff('2026-01-05', mondayOf(d)) / 7) % 2) + 2) % 2; }
   function byDay(map, d) { var v = (map || {})[wday(d)]; return Array.isArray(v) ? v[weekParity(d) % v.length] : v; }
   function outOn(d) { return goal.events.find(function(e) { return e.kind === 'out' && e.date === d; }) || null; }
-  // dates before the gym on training days, just the apple on rest days: as set in Settings, or as actually trained;
+  // The fruit of the snack and of the evening, picked between four (Gianluca, 2 Jan 2027). The menu is written with an
+  // apple (meals marked `fruit`); the day's picks are its `fr` { s, ds }, and a day without one keeps the last picked.
+  var FRUITS = {
+    apple: { label: 'Apple', item: '1 apple', text: 'apple', kcal: 95, p: 0 },
+    banana: { label: 'Banana', item: '1 banana', text: 'banana', kcal: 105, p: 1 },
+    orange: { label: 'Orange', item: '1 orange', text: 'orange', kcal: 65, p: 1 },
+    kiwi: { label: 'Kiwi', item: '2 kiwis', text: '2 kiwis', kcal: 85, p: 2 }
+  };
+  function fruitOn(d, k) {
+    for (var i = 0; i <= 30; i++) { var x = gGet(addDays(d, -i)).fr; if (x && FRUITS[x[k]]) return x[k]; }
+    return 'apple';
+  }
+  function withFruit(meal, d, k) {
+    var f = meal && meal.fruit && FRUITS[fruitOn(d, k)], a = FRUITS.apple, c = {};
+    if (!f || f === a) return meal;
+    for (var z in meal) c[z] = meal[z];
+    c.kcal = meal.kcal + f.kcal - a.kcal;
+    c.p = (meal.p || 0) + f.p;
+    c.name = String(meal.name).replace(/\bapple$/i, function(w) { return w.charAt(0) === 'A' ? f.text.charAt(0).toUpperCase() + f.text.slice(1) : f.text; });
+    if (meal.items) c.items = meal.items.map(function(q) { return q === a.item ? f.item : q; });
+    return c;
+  }
+  function fruitHtml(d, k, label) {
+    var cur = fruitOn(d, k);
+    return '<p class="qlab">' + label + '</p><div class="opts">' + Object.keys(FRUITS).map(function(v) {
+      return '<button class="' + (v === cur ? 'on' : '') + '" data-fruit="' + k + '" data-v="' + v + '">' + FRUITS[v].label + '</button>';
+    }).join('') + '</div>';
+  }
+  // dates before the gym on training days, just the fruit on rest days: as set in Settings, or as actually trained;
   // plus what goes with the day's lunch (a skyr with the one-can mackerel, for its protein)
   function snackOf(d) {
-    var s = food.snack || {}, b = isTrainDay(d) ? s.train : s.rest, l = (food.lunch || {})[byDay(food.lunchByDay, d)], x = l && l.withSnack;
-    return b && x ? { name: b.name, kcal: b.kcal + x.kcal, p: (b.p || 0) + (x.p || 0), items: (b.items || []).concat([x.item]) } : b;
+    var s = food.snack || {}, b = withFruit(isTrainDay(d) ? s.train : s.rest, d, 's'), l = (food.lunch || {})[byDay(food.lunchByDay, d)], x = l && l.withSnack;
+    return b && x ? { name: b.name, kcal: b.kcal + x.kcal, p: (b.p || 0) + (x.p || 0), items: (b.items || []).concat([x.item]), fruit: b.fruit } : b;
   }
   // the day's meals: { k, label, meal, flex } — flex meals (weekend, dinner out) are sized with one tap
   function mealsOf(d) {
@@ -7770,7 +7798,7 @@
       else { var dn = food.dinners[byDay(food.dinnerByDay, d)]; if (dn) out.push({ k: 'd', label: 'Dinner', meal: dn }); }
     }
     var di = byDay(food.dessertByDay, d);
-    if (di != null && food.desserts[di]) out.push({ k: 'ds', label: 'Dessert', meal: food.desserts[di] });
+    if (di != null && food.desserts[di]) out.push({ k: 'ds', label: 'Dessert', meal: withFruit(food.desserts[di], d, 'ds') });
     return out;
   }
   function planKcal(d) { return mealsOf(d).reduce(function(a, m) { return a + (m.meal.kcal || 0); }, 0); }
@@ -8622,6 +8650,9 @@
     } else if (m.k === 'd' && !isWeekend(t) && meal !== food.dinners.pizza) {
       h += '<p><button class="lnk" data-out="on">Eating out tonight</button> — the extra comes from ' + (highDays(t).high.indexOf(addDays(mondayOf(t), 5)) >= 0 ? 'Saturday' : 'Sunday') + '</p>';
     }
+    if (meal.fruit) h += fruitHtml(t, m.k, 'Fruit');
+    // the dessert has no card on Today: its fruit can be picked from dinner's too
+    if (m.k === 'd' && mealsOf(t).some(function(z) { return z.k === 'ds' && z.meal.fruit; })) h += fruitHtml(t, 'ds', 'Fruit after dinner');
     if (m.k === 'l' || m.k === 'd') h += mealsNoteHtml(t, dt);
     return h;
   }
@@ -9157,6 +9188,13 @@
       e.stopPropagation();
       setBk(t, b.getAttribute('data-bk') === '1');
       vib(10); render();
+    });
+    on('[data-fruit]', function(b, e) {
+      e.stopPropagation();
+      var fr = {}, cur = gGet(t).fr || {};
+      for (var z in cur) fr[z] = cur[z];
+      fr[b.getAttribute('data-fruit')] = b.getAttribute('data-v');
+      gSet(t, 'fr', fr); vib(8); render();
     });
     on('[data-tk]', function(b, e) {
       e.stopPropagation();
