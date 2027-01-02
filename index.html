@@ -1908,7 +1908,7 @@
       { id: 'day2', label: 'Day 2', exercises: [
         { name: 'Dumbbell shoulder press', muscle: 'Front delts', priority: true, sets: 3, repMin: 6, repMax: 10, restSec: 120 },
         { name: 'Pull-ups / lat pulldown', muscle: 'Back', sets: 3, repMin: 6, repMax: 10, restSec: 180 },
-        { name: 'Chest-supported row', muscle: 'Back', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
+        { id: 'day2_chest_supported_row', name: 'Low row machine', muscle: 'Back', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
         { name: 'Reverse pec deck', muscle: 'Rear delts', sets: 4, repMin: 12, repMax: 20, restSec: 90 },
         { name: 'Incline dumbbell curl', muscle: 'Biceps', sets: 3, repMin: 8, repMax: 12, restSec: 90 },
         { name: 'Dumbbell hammer curl', muscle: 'Biceps', sets: 2, repMin: 10, repMax: 15, restSec: 90 }
@@ -1964,7 +1964,7 @@
     return [
       { id: 'day1', label: 'Day 1', exercises: [
         { name: 'Incline dumbbell press', muscle: 'Chest', ss: 'A', sets: 3, repMin: 6, repMax: 10, restSec: 120 },
-        { id: 'day2_chest_supported_row', name: 'Chest-supported row', muscle: 'Back', ss: 'A', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
+        { id: 'day2_chest_supported_row', name: 'Low row machine', muscle: 'Back', ss: 'A', sets: 3, repMin: 8, repMax: 12, restSec: 120 },
         { name: 'Seated dumbbell lateral raise', muscle: 'Side delts', ss: 'B', sets: 3, repMin: 12, repMax: 20, restSec: 75 },
         { id: 'day2_dumbbell_hammer_curl', name: 'Dumbbell hammer curl', muscle: 'Biceps', ss: 'B', sets: 3, repMin: 10, repMax: 15, restSec: 75 }
       ]},
@@ -2030,7 +2030,7 @@
           A('day1_flat_machine_chest_press', 'Machine chest press', 3, 8, 12, 120),
           A('ua_barbell_bench_press', 'Barbell bench press', 3, 6, 10, 150)),
         X('ua_chest_supported_dumbbell_row', 'Chest-supported dumbbell row', 'Back', 3, 8, 12, 120, null,
-          A('day2_chest_supported_row', 'Chest-supported row (machine)', 3, 8, 12, 120),
+          A('day2_chest_supported_row', 'Low row machine', 3, 8, 12, 120),
           A('ua_one_arm_dumbbell_row', 'One-arm dumbbell row', 3, 8, 12, 90)),
         X('day1_dumbbell_lateral_raise', 'Dumbbell lateral raise', 'Side delts', 4, 10, 15, 75, null,
           A('day1_cable_lateral_raise', 'Cable lateral raise', 4, 12, 15, 75),
@@ -5079,7 +5079,7 @@
     'chest-supported row': 'Chest on the pad · neutral grip, elbows close',
     'seated cable row (no chest support)': 'V-handle, palms facing in · sit tall, pull to your belly button',
     'cable row': 'V-handle, palms facing in · sit tall, pull to your belly button',
-    'low row machine': 'Neutral grip · chest up, pull to your belly button',
+    'low row machine': 'Chest on the pad · neutral grip, elbows close, pull to your belly button',
     'one-arm dumbbell row': 'Knee and hand on the bench · pull toward your hip',
     'dumbbell lateral raise': 'Standing, slight lean forward · lead with the elbows, stop at shoulder height',
     'seated dumbbell lateral raise': 'Seated upright · lead with the elbows, stop at shoulder height',
@@ -5130,8 +5130,9 @@
   // and the bar (20 kg, 10 kg for the EZ bar) is added back wherever the maths needs the real load.
   // the Swiss bar (multi-grip, neutral handles) of his gym weighs 13 kg (12 Dec 2026)
   // plate-loaded machines that weigh something empty are logged as plates only too, and their starting
-  // resistance is added back like a bar: the chest-supported row machine starts at 12 lb, 5.4 kg (15 Dec 2026)
-  function machineOf(name) { return /^chest-supported row( \(machine\))?$/i.test(String(name).trim()) ? 12 * LB : 0; }
+  // resistance is added back like a bar: the low row machine (until 2 Jan 2027 also called chest-supported row)
+  // starts at 12 lb, 5.4 kg (15 Dec 2026)
+  function machineOf(name) { return /^(low row machine|chest-supported row( \(machine\))?)$/i.test(String(name).trim()) ? 12 * LB : 0; }
   function barOf(name) { return eqOf(name) === 'bb' ? (/swiss/i.test(name) ? 13 : /ez/i.test(name) ? 10 : 20) : machineOf(name); }
   // what 0 is called when barOf > 0: the empty bar, or the empty machine
   function emptyName(name) { return eqOf(name) === 'bb' ? 'Bar' : 'Empty'; }
@@ -9525,6 +9526,17 @@
     if (altSel && altSel.on && altSel.on[EZ] === EZ) { delete altSel.on[EZ]; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
     saveRoutine();
     prefs.preacherCurl0102 = true;
+    savePrefs();
+  })();
+  // One-off fix (2 Jan 2027): the chest-supported row machine and the low row machine are the same one. Both are
+  // called Low row machine now: same-name exercises share history, records and coach, so no session has to move.
+  (function() {
+    if (prefs.lowRow0102) return;
+    store.list.forEach(function(p) { p.days.forEach(function(d) { d.exercises.forEach(function(e) {
+      [e].concat(e.alts || []).forEach(function(x) { if (x.id === 'day2_chest_supported_row') x.name = 'Low row machine'; });
+    }); }); });
+    saveRoutine();
+    prefs.lowRow0102 = true;
     savePrefs();
   })();
   // One-off change (12 Dec 2026): no supersets on Delts & Arms. Curls and triceps one exercise at a time, with the
