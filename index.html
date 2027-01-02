@@ -2088,7 +2088,8 @@
           A('da_bent_over_rear_delt_fly', 'Seated bent-over rear delt fly', 3, 12, 20, 75)),
         X('day4_ez_bar_curl', 'EZ-bar curl', 'Biceps', 3, 8, 12, 90, null,
           A('da_dumbbell_curl', 'Dumbbell curl', 3, 8, 12, 90),
-          A('da_cable_curl', 'Cable curl', 3, 10, 15, 90)),
+          A('da_cable_curl', 'Cable curl', 3, 10, 15, 90),
+          A('da_ez_bar_preacher_curl', 'EZ-bar preacher curl', 3, 8, 12, 90)),
         X('day4_dumbbell_skull_crusher', 'Dumbbell skull crusher', 'Triceps', 3, 10, 15, 90, null,
           A('day4_cable_pushdown', 'Cable pushdown', 3, 10, 15, 90)),
         X('day2_dumbbell_hammer_curl', 'Dumbbell hammer curl', 'Biceps', 3, 10, 15, 75, null,
@@ -5096,6 +5097,7 @@
     'dumbbell skull crusher': 'Flat bench, palms facing in · lower beside your head',
     'incline dumbbell curl': 'Bench at 45–60° · palms up, elbows stay back',
     'ez-bar curl': 'Hands on the inner bends, about shoulder width · elbows still',
+    'ez-bar preacher curl': 'Armpits on the top of the pad, upper arms flat on it · hands on the inner bends, lower slowly',
     'dumbbell curl': 'Palms up · elbows still',
     'cable curl': 'Straight bar, palms up · elbows still',
     'dumbbell hammer curl': 'Palms facing in · elbows still',
@@ -9498,6 +9500,31 @@
     prefs.lbEx = prefs.lbEx || {};
     prefs.lbEx[MC] = true;
     prefs.crunchMachine1229 = true;
+    savePrefs();
+  })();
+  // One-off fix (2 Jan 2027): that day's EZ-bar curl was done on a preacher bench, logged as the standing one. The
+  // preacher curl becomes an alternative on Delts & Arms (the last one: block 2 switches to the first) and the
+  // session moves onto it, so the standing curl's coach isn't misled.
+  (function() {
+    if (prefs.preacherCurl0102) return;
+    var PC = 'da_ez_bar_preacher_curl', EZ = 'day4_ez_bar_curl', D = '2027-01-02';
+    store.list.forEach(function(p) { p.days.forEach(function(d) { d.exercises.forEach(function(e) {
+      if (d.id !== 'da' || e.id !== EZ) return;
+      e.alts = e.alts || [];
+      if (!e.alts.some(function(a) { return a.id === PC; })) {
+        e.alts.push({ id: PC, name: 'EZ-bar preacher curl', sets: e.sets, repMin: e.repMin, repMax: e.repMax, restSec: e.restSec });
+      }
+    }); }); });
+    var s = (entries[EZ] || []).find(function(x) { return x.date === D; });
+    if (s && !loggedOn(PC, D)) {
+      entries[EZ] = entries[EZ].filter(function(x) { return x !== s; });
+      if (!entries[EZ].length) delete entries[EZ];
+      (entries[PC] = entries[PC] || []).push(s);
+      saveEntries();
+    }
+    if (altSel && altSel.on && altSel.on[EZ] === EZ) { delete altSel.on[EZ]; try { localStorage.setItem(ALTSEL_KEY, JSON.stringify(altSel)); } catch (e) {} }
+    saveRoutine();
+    prefs.preacherCurl0102 = true;
     savePrefs();
   })();
   // One-off change (12 Dec 2026): no supersets on Delts & Arms. Curls and triceps one exercise at a time, with the
