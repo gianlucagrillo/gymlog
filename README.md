@@ -466,6 +466,20 @@ one-off and isn't counted; a DEXA re-anchors the line. Also the chest-supported 
 (12 lb, 5.4 kg) is added to the plates logged, like a bar, in PRs, volume, warm-ups and swap estimates; 0 on it
 shows "Empty".
 
+v86 (2 Jan 2027, test versions up to v153): the coach, the last set and the speeches.
+- The coach reads reps left: weight goes up when every set could reach the top of the range, in real dumbbell
+  steps, with no false plateaus or breaks; holding in a cut counts as a win. The next set follows the answer just
+  given. An exercise swapped for its alternative no longer counts as time away: the coach names what was done instead.
+- Reps left is asked after the day's last set too, and when a rest runs out before the answer. On v85 the workout
+  stopped there, without the question or the summary.
+- Speeches during the rests: an approved mix from the private repo, in random order, whose song drops when the rest
+  ends. Other apps' music pauses meanwhile (APK build 20).
+- Notifications say what to do in the title and one detail at most (APK build 21).
+- Waist and neck on Tuesday at 19:00; the monthly photos keep the morning on their own card.
+- Abdominal crunch machine (in lb) as an alternative on Lower; a one-off fix (`prefs.crunchMachine1229`) moves the
+  29 Dec cable crunch session onto it.
+- The summary no longer counts the warm-up and cool-down lists while they're hidden on Today.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
