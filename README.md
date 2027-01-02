@@ -480,6 +480,17 @@ v86 (2 Jan 2027, test versions up to v153): the coach, the last set and the spee
   29 Dec cable crunch session onto it.
 - The summary no longer counts the warm-up and cool-down lists while they're hidden on Today.
 
+v87 (2 Jan 2027, test versions v154–v156): notes from the week's sessions. Same-name exercises share history, records
+and coach, so two of these are just renames; no logged set changes.
+- EZ-bar preacher curl as an alternative on Delts & Arms; a one-off fix (`prefs.preacherCurl0102`) moves the 2 Jan
+  session onto it.
+- The chest-supported row machine and the low row machine are the same one: both are Low row machine now
+  (`prefs.lowRow0102`), and its 5.4 kg starting resistance counts on both days.
+- The dumbbell lateral raise is always seated: one name on every day (`prefs.seatedRaise0102`), each with its own rep
+  range.
+- The coach still reads the last session wherever it was done, but a weaker one on another day no longer pulls a day
+  down: if that day's own last session (within two weeks) was over 3% stronger, it builds on that and says so.
+
 The details below describe the features, which are unchanged.
 
 ## What it does
