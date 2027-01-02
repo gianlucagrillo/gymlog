@@ -7675,7 +7675,7 @@
       mackerel: { name: 'Cannellini and mackerel', kcal: 348, p: 38, items: ['240 g cannellini (1 can), rinsed', '1 can of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'], withSnack: { item: '150 g Greek yogurt 0%', kcal: 80, p: 15, protein: true } },
       out: { name: 'Lunch out', kcal: 750, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink'] }
     },
-    lunchByDay: { 1: 'tuna', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
+    lunchByDay: { 1: 'mackerel', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
     // the weekday snack follows the day, training or rest (Gianluca, 2 Jan 2027): snackOf
     snack: {
       train: { name: 'Before the gym', kcal: 205, p: 1, items: ['40 g dates', '1 apple'], fruit: true },
@@ -7684,13 +7684,12 @@
     dinners: {
       salmon: { name: 'Salmon, potatoes and spinach', kcal: 720, p: 60, items: ['250 g salmon fillet, skin-down in a hot pan, ~4 min a side', '200 g potatoes in cubes, 7 min in the microwave', '200 g frozen spinach', 'Lemon, salt, pepper; no oil'] },
       pizza: { name: 'Pizza at your parents\'', kcal: 1000, p: 50, items: ['Margherita with bresaola and rocket', 'Just the pizza: no starters, bread, dessert or beer'] },
-      piadina: { name: 'Turkey piadina', kcal: 670, p: 53, items: ['2 wholemeal piadelle, 1 min each in a dry pan', '150 g roast turkey breast', 'Rocket and a tomato', 'Sauce: 60 g Greek yogurt, lemon, salt, pepper'] },
-      pasta: { name: 'Protein pasta with turkey', kcal: 580, p: 44, items: ['90 g Barilla Protein+ fusilli', '100 g roast turkey breast, diced', '150 g cherry tomatoes', '10 g olive oil, 10 g Parmesan, basil'] },
+      pasta: { name: 'Protein pasta with tuna sugo', kcal: 755, p: 64, items: ['145 g Barilla Protein+ pasta, weighed dry', '200 g passata', '2 cans of Nostromo PRO+ tuna, drained', '5 g olive oil; garlic, chilli, parsley or basil'] },
       frittata: { name: 'Baked frittata', kcal: 635, p: 54, items: ['3 eggs + 200 g egg whites', '250 g potatoes, sliced, 6–7 min in the microwave', '200 g frozen spinach', '10 g Parmesan, 5 g oil; oven 180 °C, ~20 min'] },
       cannellini: { name: 'Cannellini and mackerel', kcal: 455, p: 59, items: ['240 g cannellini (1 can), rinsed', '2 cans of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'] }
     },
     // a list alternates week by week (same weeks as Rhythm: counted from Monday 5 Jan 2026)
-    dinnerByDay: { 1: 'salmon', 2: 'pizza', 3: ['piadina', 'pasta'], 4: 'frittata', 5: 'cannellini' },
+    dinnerByDay: { 1: 'salmon', 2: 'pizza', 3: 'pasta', 4: 'frittata', 5: 'cannellini' },
     desserts: [
       { name: 'Müller Dessert Proteico, vanilla + apple', kcal: 245, p: 20, fruit: true },
       { name: 'Müller Mousse Proteica, vanilla + apple', kcal: 245, p: 20, fruit: true },
@@ -7761,8 +7760,7 @@
   var PROTEINS = {
     yogurt: { label: 'Yogurt', item: '150 g Greek yogurt 0%', kcal: 80, p: 15 },
     shake: { label: 'Shake', item: '20 g whey in water', kcal: 80, p: 16 },
-    tuna: { label: 'Tuna', item: '1 can of PRO+ tuna', kcal: 68, p: 16 },
-    turkey: { label: 'Turkey', item: '70 g roast turkey', kcal: 75, p: 15 }
+    tuna: { label: 'Tuna', item: '1 can of PRO+ tuna', kcal: 68, p: 16 }
   };
   function pickOn(d, k, set) {
     for (var i = 0; i <= 30; i++) { var x = gGet(addDays(d, -i)).fr; if (x && set[x[k]]) return x[k]; }
