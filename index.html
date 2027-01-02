@@ -7656,18 +7656,18 @@
   var FOOD_KEY = 'gymlog-food-v1';
   var FOOD_DEFAULT = {
     v: 1,
-    breakfast: { name: 'Greek yogurt bowl', kcal: 470, p: 47, items: ['200 g Greek yogurt 0%', '20 g whey isolate', '30 g oats', '10 g peanut butter', '5 g chia', '6 g freeze-dried red currants', '5 g creatine, cinnamon, 50 ml water', '1 apple'] },
+    breakfast: { name: 'Greek yogurt bowl', kcal: 375, p: 47, items: ['200 g Greek yogurt 0%', '20 g whey, unflavoured', '30 g oats', '10 g peanut butter', '5 g chia', '6 g freeze-dried red currants', '5 g creatine, cinnamon, 50 ml water'] },
     lunch: {
-      tuna: { name: 'Cannellini and tuna', kcal: 445, p: 64, items: ['240 g cannellini (1 can), rinsed', '3 cans of Nostromo PRO+ tuna', 'About 10 cherry tomatoes'] },
-      mackerel: { name: 'Cannellini and mackerel', kcal: 455, p: 59, items: ['240 g cannellini (1 can), rinsed', '2 cans of Rio Mare mackerel, natural', 'About 10 cherry tomatoes'] },
-      out: { name: 'Lunch out', kcal: 750, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink'] }
+      tuna: { name: 'Cannellini and tuna', kcal: 540, p: 64, items: ['240 g cannellini (1 can), rinsed', '3 cans of Nostromo PRO+ tuna', 'About 10 cherry tomatoes', '1 apple'] },
+      mackerel: { name: 'Cannellini and mackerel', kcal: 550, p: 59, items: ['240 g cannellini (1 can), rinsed', '2 cans of Rio Mare mackerel, natural', 'About 10 cherry tomatoes', '1 apple'] },
+      out: { name: 'Lunch out', kcal: 845, p: 40, items: ['Kebab in pita bread: all the vegetables, no yogurt sauce, no fries', 'or a Double Whopper, no fries', 'Water or a zero drink', '1 apple afterwards'] }
     },
     lunchByDay: { 1: 'tuna', 2: 'mackerel', 3: 'mackerel', 4: 'mackerel', 5: 'out' },
+    // the weekday snack follows the day, training or rest (Gianluca, 2 Jan 2027): snackOf
     snack: {
       train: { name: 'Before the gym', kcal: 205, p: 1, items: ['40 g dates', '1 apple'] },
       rest: { name: 'Snack', kcal: 95, p: 0, items: ['1 apple'] }
     },
-    snackByDay: { 1: 'train', 2: 'rest', 3: 'train', 4: 'train', 5: 'train' },
     dinners: {
       salmon: { name: 'Salmon, potatoes and spinach', kcal: 720, p: 60, items: ['250 g salmon fillet, skin-down in a hot pan, ~4 min a side', '200 g potatoes in cubes, 7 min in the microwave', '200 g frozen spinach', 'Lemon, salt, pepper; no oil'] },
       pizza: { name: 'Pizza at your parents\'', kcal: 1000, p: 50, items: ['Margherita with bresaola and rocket', 'Just the pizza: no starters, bread, dessert or beer'] },
@@ -7735,6 +7735,8 @@
   function weekParity(d) { return ((Math.round(dayDiff('2026-01-05', mondayOf(d)) / 7) % 2) + 2) % 2; }
   function byDay(map, d) { var v = (map || {})[wday(d)]; return Array.isArray(v) ? v[weekParity(d) % v.length] : v; }
   function outOn(d) { return goal.events.find(function(e) { return e.kind === 'out' && e.date === d; }) || null; }
+  // dates before the gym on training days, just the apple on rest days: as set in Settings, or as actually trained
+  function snackOf(d) { var s = food.snack || {}; return isTrainDay(d) ? s.train : s.rest; }
   // the day's meals: { k, label, meal, flex } — flex meals (weekend, dinner out) are sized with one tap
   function mealsOf(d) {
     var out = [{ k: 'b', label: 'Breakfast', meal: food.breakfast }], x = gGet(d).ml || {};
@@ -7743,7 +7745,7 @@
       out.push({ k: 'l', label: 'Lunch', flex: true, meal: { name: 'Your pick', kcal: sized('l'), p: 35 } });
       out.push({ k: 'd', label: 'Dinner', flex: true, meal: { name: x.d === 'sushi' ? 'Sushi' : outOn(d) ? 'Dinner out' : 'Your pick', kcal: sized('d'), p: 35 } });
     } else {
-      var l = food.lunch[byDay(food.lunchByDay, d)], s = food.snack[byDay(food.snackByDay, d)];
+      var l = food.lunch[byDay(food.lunchByDay, d)], s = snackOf(d);
       if (l) out.push({ k: 'l', label: 'Lunch', meal: l });
       if (s) out.push({ k: 's', label: 'Snack', meal: s });
       if (outOn(d)) out.push({ k: 'd', label: 'Dinner', flex: true, out: true, meal: { name: 'Dinner out', kcal: sized('d'), p: 40 } });
